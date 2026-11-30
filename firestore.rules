@@ -1,0 +1,215 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===================== PHASE 3: GLOBAL PRIMITIVES =====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUid(uid) {
+      return uid is string && uid.size() >= 1 && uid.size() <= 128 && uid.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'bachsuong2712@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // ===================== PHASE 4: VALIDATION BLUEPRINTS =====================
+    function isValidExamSet(data, examId) {
+      return data.keys().hasAll([
+          'id', 'code', 'title', 'round', 'grade', 'year',
+          'durationMinutes', 'description', 'visibility', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'code', 'title', 'round', 'grade', 'year',
+          'durationMinutes', 'description', 'visibility', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == examId && isValidId(data.id) &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 60 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.round is string && data.round.size() >= 1 && data.round.size() <= 100 &&
+        data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 40 &&
+        data.year is string && data.year.size() >= 1 && data.year.size() <= 40 &&
+        data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 180 &&
+        data.description is string && data.description.size() <= 500 &&
+        data.visibility is string && data.visibility == 'public' &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && isValidUid(data.updatedBy) &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidDiagram(diagram) {
+      return diagram is map &&
+        diagram.keys().hasAll(['kind']) &&
+        diagram.keys().hasOnly([
+          'kind', 'caption', 'tableData', 'clockData',
+          'showSolutionOverlay', 'customSvg', 'variant'
+        ]) &&
+        diagram.kind is string && diagram.kind.size() >= 1 && diagram.kind.size() <= 64 &&
+        (!('caption' in diagram) || (diagram.caption is string && diagram.caption.size() <= 300)) &&
+        (!('variant' in diagram) || (diagram.variant is string && diagram.variant.size() <= 64)) &&
+        (!('showSolutionOverlay' in diagram) || (diagram.showSolutionOverlay is bool)) &&
+        (!('customSvg' in diagram) || (diagram.customSvg is string && diagram.customSvg.size() <= 16000)) &&
+        (!('clockData' in diagram) || (
+          diagram.clockData is map &&
+          diagram.clockData.keys().hasAll(['hours', 'minutes']) &&
+          diagram.clockData.keys().hasOnly(['hours', 'minutes']) &&
+          diagram.clockData.hours is number &&
+          diagram.clockData.minutes is number
+        )) &&
+        (!('tableData' in diagram) || (
+          diagram.tableData is map &&
+          diagram.tableData.keys().hasAll(['headers', 'rows']) &&
+          diagram.tableData.keys().hasOnly(['headers', 'rows', 'layout']) &&
+          diagram.tableData.headers is list && diagram.tableData.headers.size() <= 12 &&
+          (diagram.tableData.headers.size() == 0 || (diagram.tableData.headers[0] is string && diagram.tableData.headers[0].size() <= 120)) &&
+          diagram.tableData.rows is list && diagram.tableData.rows.size() <= 20 &&
+          (diagram.tableData.rows.size() == 0 || diagram.tableData.rows[0] is map) &&
+          (!('layout' in diagram.tableData) || (diagram.tableData.layout is string && diagram.tableData.layout in ['horizontal', 'vertical']))
+        ));
+    }
+
+    function isValidQuestion(data, questionId) {
+      return data.keys().hasAll([
+          'id', 'examId', 'order', 'type', 'topic', 'prompt',
+          'correctAnswer', 'explanation', 'visibility', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'examId', 'order', 'type', 'topic', 'prompt',
+          'options', 'optionsInDiagram', 'correctAnswer', 'acceptedAnswers',
+          'dualLabels', 'dualAnswers', 'inputPrefix', 'inputSuffix',
+          'explanation', 'diagram', 'visibility', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == questionId && isValidId(data.id) &&
+        data.examId is string && isValidId(data.examId) &&
+        data.order is number && data.order >= 1 && data.order <= 500 &&
+        data.type is string && data.type in ['mcq', 'fill', 'dual-fill'] &&
+        data.topic is string && data.topic in ['numbers', 'operations', 'measurement', 'geometry', 'word-problems', 'logic-time'] &&
+        data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
+        data.correctAnswer is string && data.correctAnswer.size() <= 200 &&
+        data.explanation is string && data.explanation.size() <= 2000 &&
+        (!('options' in data) || (
+          data.options is list && data.options.size() >= 2 && data.options.size() <= 4 &&
+          data.options[0] is string && data.options[0].size() <= 500
+        )) &&
+        (!('optionsInDiagram' in data) || (data.optionsInDiagram is bool)) &&
+        (!('acceptedAnswers' in data) || (
+          data.acceptedAnswers is list && data.acceptedAnswers.size() <= 10 &&
+          (data.acceptedAnswers.size() == 0 || (data.acceptedAnswers[0] is string && data.acceptedAnswers[0].size() <= 200))
+        )) &&
+        (!('dualLabels' in data) || (
+          data.dualLabels is list && data.dualLabels.size() == 2 &&
+          data.dualLabels[0] is string && data.dualLabels[0].size() <= 100 &&
+          data.dualLabels[1] is string && data.dualLabels[1].size() <= 100
+        )) &&
+        (!('dualAnswers' in data) || (
+          data.dualAnswers is list && data.dualAnswers.size() == 2 &&
+          data.dualAnswers[0] is string && data.dualAnswers[0].size() <= 100 &&
+          data.dualAnswers[1] is string && data.dualAnswers[1].size() <= 100
+        )) &&
+        (!('inputPrefix' in data) || (data.inputPrefix is string && data.inputPrefix.size() <= 60)) &&
+        (!('inputSuffix' in data) || (data.inputSuffix is string && data.inputSuffix.size() <= 60)) &&
+        (!('diagram' in data) || isValidDiagram(data.diagram)) &&
+        data.visibility is string && data.visibility == 'public' &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && isValidUid(data.updatedBy) &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidBankMeta(data) {
+      return data.keys().hasAll(['isInitialized', 'version', 'visibility', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['isInitialized', 'version', 'visibility', 'updatedBy', 'updatedAt']) &&
+        data.isInitialized is bool &&
+        data.version is number && data.version >= 1 && data.version <= 1000000 &&
+        data.visibility is string && data.visibility == 'public' &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && isValidUid(data.updatedBy) &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // ===================== COLLECTION RULES =====================
+
+    // 1. Exam Sets: Public student read (visibility == 'public'), strictly owner-only writes
+    match /examSets/{examId} {
+      allow get: if isValidId(examId) && (resource == null || existing().visibility == 'public' || isAdmin());
+      allow list: if existing().visibility == 'public';
+      allow create: if isSignedIn() && isValidId(examId) && isValidExamSet(incoming(), examId) && isAdmin();
+      allow update: if isSignedIn() && isValidId(examId) && isValidExamSet(incoming(), examId) && (
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'title', 'round', 'grade', 'year',
+          'durationMinutes', 'description', 'visibility', 'updatedBy', 'updatedAt'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(examId) && isAdmin();
+    }
+
+    // 2. Questions: Public student read (visibility == 'public'), strictly owner-only writes with parent ExamSet existence check
+    match /questions/{questionId} {
+      allow get: if isValidId(questionId) && (resource == null || existing().visibility == 'public' || isAdmin());
+      allow list: if existing().visibility == 'public';
+      allow create: if isSignedIn() && isValidId(questionId) && isValidQuestion(incoming(), questionId) &&
+        isAdmin() &&
+        existsAfter(/databases/$(database)/documents/examSets/$(incoming().examId));
+      allow update: if isSignedIn() && isValidId(questionId) && isValidQuestion(incoming(), questionId) && (
+        isAdmin() &&
+        incoming().id == existing().id &&
+        existsAfter(/databases/$(database)/documents/examSets/$(incoming().examId)) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'examId', 'order', 'type', 'topic', 'prompt',
+          'options', 'optionsInDiagram', 'correctAnswer', 'acceptedAnswers',
+          'dualLabels', 'dualAnswers', 'inputPrefix', 'inputSuffix',
+          'explanation', 'diagram', 'visibility', 'updatedBy', 'updatedAt'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(questionId) && isAdmin();
+    }
+
+    // 3. Bank Metadata: Tracks whether cloud bank has been seeded/updated by owner
+    match /bankMeta/{metaId} {
+      allow get: if isValidId(metaId) && metaId == 'current' && (resource == null || existing().visibility == 'public' || isAdmin());
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(metaId) && metaId == 'current' && isValidBankMeta(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(metaId) && metaId == 'current' && isValidBankMeta(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'isInitialized', 'version', 'visibility', 'updatedBy', 'updatedAt'
+        ])
+      );
+      allow delete: if false;
+    }
+
+    // 4. Restricted Admin Registry: Zero public access, zero client self-escalation
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidUid(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

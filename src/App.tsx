@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { ListTree, X } from 'lucide-react';
 import {
   ExamAttemptRecord,
@@ -9,6 +10,8 @@ import {
   TopicId,
 } from './types/quiz';
 import {
+  DEFAULT_EXAM_SETS,
+  DEFAULT_QUESTIONS,
   loadQuestionBank,
   loadStudentProgress,
   resetQuestionBankToDefault,
@@ -21,7 +24,17 @@ import { TableOfContentsSidebar } from './components/TableOfContentsSidebar';
 import { HomeDashboard } from './components/HomeDashboard';
 import { GameArena } from './components/GameArena';
 import { AdminPanel } from './components/AdminPanel';
+import { AdminAccessGate } from './components/AdminAccessGate';
 import { soundEngine } from './utils/sound';
+import { auth, isAppOwner } from './firebase';
+import {
+  deleteCloudExamSet,
+  deleteCloudQuestion,
+  loadCloudQuestionBank,
+  replaceCloudBank,
+  saveCloudExamSet,
+  saveCloudQuestion,
+} from './services/bankService';
 
 interface ActiveSession {
   sessionId: number;
@@ -52,10 +65,54 @@ export default function App() {
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [cloudSyncing, setCloudSyncing] = useState(false);
+  const [cloudNotice, setCloudNotice] = useState<string | null>(null);
 
-  const updateBank = useCallback((next: { examSets: ExamSet[]; questions: Question[] }) => {
+  const ownerAuthorized = isAppOwner(authUser);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      setAuthLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    loadCloudQuestionBank()
+      .then((cloudBank) => {
+        if (!active || !cloudBank) return;
+        setBank(cloudBank);
+        saveQuestionBank(cloudBank);
+      })
+      .catch((err) => {
+        console.error('Could not load cloud question bank, using local default:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateBankLocal = useCallback((next: { examSets: ExamSet[]; questions: Question[] }) => {
     setBank(next);
     saveQuestionBank(next);
+  }, []);
+
+  const runCloudMutation = useCallback(async (task: () => Promise<void>, successText: string) => {
+    setCloudSyncing(true);
+    setCloudNotice(null);
+    try {
+      await task();
+      setCloudNotice(successText);
+    } catch (err) {
+      console.error('Cloud sync failed:', err);
+      setCloudNotice('Không thể đồng bộ lên Cloud — vui lòng kiểm tra quyền chủ sở hữu.');
+    } finally {
+      setCloudSyncing(false);
+    }
   }, []);
 
   const handleNavigate = (nextRoute: ActiveRoute) => {
@@ -168,40 +225,88 @@ export default function App() {
     [bank.examSets]
   );
 
-  // Admin handlers
+  // Owner-only Admin handlers (strictly gated by verified owner identity + Firestore rules)
   const handleSaveQuestion = (question: Question) => {
+    if (!authUser || !ownerAuthorized) return;
     const exists = bank.questions.some((q) => q.id === question.id);
     const nextQuestions = exists
       ? bank.questions.map((q) => (q.id === question.id ? question : q))
       : [...bank.questions, question];
-    updateBank({ examSets: bank.examSets, questions: nextQuestions });
+    const nextBank = { examSets: bank.examSets, questions: nextQuestions };
+    updateBankLocal(nextBank);
+    void runCloudMutation(
+      () => saveCloudQuestion(authUser.uid, question, nextBank),
+      'Đã đồng bộ câu hỏi lên Cloud'
+    );
   };
 
   const handleDeleteQuestion = (questionId: string) => {
-    updateBank({
+    if (!authUser || !ownerAuthorized) return;
+    const nextBank = {
       examSets: bank.examSets,
       questions: bank.questions.filter((q) => q.id !== questionId),
-    });
+    };
+    updateBankLocal(nextBank);
+    void runCloudMutation(
+      () => deleteCloudQuestion(authUser.uid, questionId, nextBank),
+      'Đã xóa câu hỏi trên Cloud'
+    );
   };
 
   const handleSaveExamSet = (examSet: ExamSet) => {
+    if (!authUser || !ownerAuthorized) return;
     const exists = bank.examSets.some((e) => e.id === examSet.id);
     const nextExams = exists
       ? bank.examSets.map((e) => (e.id === examSet.id ? examSet : e))
       : [...bank.examSets, examSet];
-    updateBank({ examSets: nextExams, questions: bank.questions });
+    const nextBank = { examSets: nextExams, questions: bank.questions };
+    updateBankLocal(nextBank);
+    void runCloudMutation(
+      () => saveCloudExamSet(authUser.uid, examSet, nextBank),
+      'Đã lưu bộ đề lên Cloud'
+    );
   };
 
   const handleDeleteExamSet = (examId: string) => {
-    updateBank({
+    if (!authUser || !ownerAuthorized) return;
+    const removedQuestionIds = bank.questions
+      .filter((q) => q.examId === examId)
+      .map((q) => q.id);
+    const nextBank = {
       examSets: bank.examSets.filter((e) => e.id !== examId),
       questions: bank.questions.filter((q) => q.examId !== examId),
-    });
+    };
+    updateBankLocal(nextBank);
+    void runCloudMutation(
+      () => deleteCloudExamSet(authUser.uid, examId, removedQuestionIds, nextBank),
+      'Đã xóa bộ đề trên Cloud'
+    );
+  };
+
+  const handleImportBank = (nextBank: { examSets: ExamSet[]; questions: Question[] }) => {
+    if (!authUser || !ownerAuthorized) return;
+    const prevBank = bank;
+    updateBankLocal(nextBank);
+    void runCloudMutation(
+      () => replaceCloudBank(authUser.uid, nextBank, prevBank),
+      'Đã đồng bộ toàn bộ ngân hàng câu hỏi lên Cloud'
+    );
   };
 
   const handleResetDefault = () => {
+    if (!authUser || !ownerAuthorized) return;
+    const prevBank = bank;
     const fresh = resetQuestionBankToDefault();
     setBank(fresh);
+    void runCloudMutation(
+      () =>
+        replaceCloudBank(
+          authUser.uid,
+          { examSets: DEFAULT_EXAM_SETS, questions: DEFAULT_QUESTIONS },
+          prevBank
+        ),
+      'Đã khôi phục 8 bộ đề gốc trên Cloud'
+    );
   };
 
   const nextExamForSession = (() => {
@@ -224,6 +329,7 @@ export default function App() {
         onQuickStart={() => handleStartExam(bank.examSets[0]?.id ?? 'de-1', 'exam')}
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
+        isOwner={ownerAuthorized}
       />
 
       {/* Mobile / Tablet Table-of-Contents trigger bar */}
@@ -267,6 +373,7 @@ export default function App() {
             }}
             onStartClimbGame={handleStartClimbGame}
             onOpenAdmin={() => handleNavigate('admin')}
+            isOwner={ownerAuthorized}
             className="hidden lg:flex w-72 shrink-0 sticky top-16 h-[calc(100vh-4rem)]"
           />
         )}
@@ -320,6 +427,7 @@ export default function App() {
                   handleNavigate('admin');
                   setMobileTocOpen(false);
                 }}
+                isOwner={ownerAuthorized}
                 className="flex-1 border-r-0 overflow-hidden"
               />
             </div>
@@ -342,16 +450,25 @@ export default function App() {
               onNextExam={nextExamForSession}
             />
           ) : route === 'admin' ? (
-            <AdminPanel
-              examSets={bank.examSets}
-              questions={bank.questions}
-              onSaveQuestion={handleSaveQuestion}
-              onDeleteQuestion={handleDeleteQuestion}
-              onSaveExamSet={handleSaveExamSet}
-              onDeleteExamSet={handleDeleteExamSet}
-              onImportBank={updateBank}
-              onResetDefault={handleResetDefault}
-            />
+            <AdminAccessGate
+              user={authUser}
+              authLoading={authLoading}
+              isOwner={ownerAuthorized}
+              cloudSyncing={cloudSyncing}
+              cloudNotice={cloudNotice}
+              onBackHome={() => handleNavigate('home')}
+            >
+              <AdminPanel
+                examSets={bank.examSets}
+                questions={bank.questions}
+                onSaveQuestion={handleSaveQuestion}
+                onDeleteQuestion={handleDeleteQuestion}
+                onSaveExamSet={handleSaveExamSet}
+                onDeleteExamSet={handleDeleteExamSet}
+                onImportBank={handleImportBank}
+                onResetDefault={handleResetDefault}
+              />
+            </AdminAccessGate>
           ) : (
             <HomeDashboard
               view={route === 'exams' ? 'exams' : route === 'topics' ? 'topics' : 'home'}

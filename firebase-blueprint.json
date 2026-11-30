@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "ExamSet": {
+      "title": "ExamSet",
+      "description": "A Violympic Grade 4 exam set metadata record managed by the app owner and readable by students.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier matching the Firestore document ID."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Short exam label (e.g., Đề số 1)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Descriptive exam title."
+        },
+        "round": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Violympic round label."
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Grade level label."
+        },
+        "year": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "School year label."
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Exam timer duration in minutes (5 to 180)."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Brief summary of exam topics."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility gate for secure public student list queries."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified owner who last updated this exam."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last modification."
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "title",
+        "round",
+        "grade",
+        "year",
+        "durationMinutes",
+        "description",
+        "visibility",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "An individual math question belonging to an ExamSet, managed exclusively by the app owner.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique question identifier matching the Firestore document ID."
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent ExamSet document ID."
+        },
+        "order": {
+          "type": "number",
+          "description": "1-based display order within the exam set."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["mcq", "fill", "dual-fill"],
+          "description": "Question input type."
+        },
+        "topic": {
+          "type": "string",
+          "enum": [
+            "numbers",
+            "operations",
+            "measurement",
+            "geometry",
+            "word-problems",
+            "logic-time"
+          ],
+          "description": "Curriculum topic category."
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Question text with optional KaTeX math expressions."
+        },
+        "options": {
+          "type": "array",
+          "description": "Up to 4 multiple-choice option strings."
+        },
+        "optionsInDiagram": {
+          "type": "boolean",
+          "description": "True when option labels are fixed inside the SVG diagram."
+        },
+        "correctAnswer": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Canonical answer string or MCQ letter A-D."
+        },
+        "acceptedAnswers": {
+          "type": "array",
+          "description": "Optional list of up to 10 alternative accepted answers."
+        },
+        "dualLabels": {
+          "type": "array",
+          "description": "Optional 2-element unit labels for dual-fill questions."
+        },
+        "dualAnswers": {
+          "type": "array",
+          "description": "Optional 2-element canonical answers for dual-fill questions."
+        },
+        "inputPrefix": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional text displayed before a single fill-in input."
+        },
+        "inputSuffix": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional unit suffix shown beside fill-in input."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Step-by-step pedagogical solution."
+        },
+        "diagram": {
+          "type": "object",
+          "description": "Optional diagram configuration map."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility gate for secure public student list queries."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified owner who last updated this question."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last modification."
+        }
+      },
+      "required": [
+        "id",
+        "examId",
+        "order",
+        "type",
+        "topic",
+        "prompt",
+        "correctAnswer",
+        "explanation",
+        "visibility",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "BankMeta": {
+      "title": "BankMeta",
+      "description": "Metadata document indicating whether the cloud question bank has been initialized by the owner.",
+      "type": "object",
+      "properties": {
+        "isInitialized": {
+          "type": "boolean",
+          "description": "True once the owner has synced the bank to Firestore."
+        },
+        "version": {
+          "type": "number",
+          "description": "Monotonically increasing revision number."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility gate for public student reads."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified owner."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "isInitialized",
+        "version",
+        "visibility",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Restricted admin membership lookup document (no PII stored).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin user UID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner"],
+          "description": "Role label."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp."
+        }
+      },
+      "required": ["uid", "role", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/examSets/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSet" },
+      "description": "Published Violympic exam sets readable by students, writable exclusively by the verified app owner."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Published Violympic math questions readable by students, writable exclusively by the verified app owner."
+    },
+    "/bankMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/BankMeta" },
+      "description": "Cloud question bank synchronization metadata (doc id: current)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Restricted owner/admin role registry (strictly isolated, never publicly readable)."
+    }
+  }
+}

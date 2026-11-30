@@ -6,7 +6,8 @@ import {
   Layers,
   Star,
   Mountain,
-  SlidersHorizontal,
+  Lock,
+  ShieldCheck,
 } from 'lucide-react';
 import { ExamSet, Question, StudentProgress, TopicId } from '../types/quiz';
 import { TOPICS } from '../data/defaultBank';
@@ -21,6 +22,7 @@ interface TableOfContentsSidebarProps {
   onSelectTopic: (topicId: TopicId) => void;
   onStartClimbGame: () => void;
   onOpenAdmin: () => void;
+  isOwner?: boolean;
   className?: string;
 }
 
@@ -34,6 +36,7 @@ export const TableOfContentsSidebar: React.FC<TableOfContentsSidebarProps> = ({
   onSelectTopic,
   onStartClimbGame,
   onOpenAdmin,
+  isOwner = false,
   className = '',
 }) => {
   const [examsOpen, setExamsOpen] = useState(true);
@@ -192,7 +195,11 @@ export const TableOfContentsSidebar: React.FC<TableOfContentsSidebarProps> = ({
             onClick={onOpenAdmin}
             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-sm font-medium transition-colors cursor-pointer"
           >
-            <SlidersHorizontal className="w-4 h-4 text-slate-400 shrink-0" />
+            {isOwner ? (
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+            )}
             <span className="truncate">Quản trị ngân hàng đề</span>
           </button>
         </div>
