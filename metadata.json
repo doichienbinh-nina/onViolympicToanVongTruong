@@ -1,0 +1,8 @@
+{
+  "name": "Violympic Toán 4 - Đấu Trường Luyện Thi",
+  "description": "Nền tảng học tập và ôn luyện Violympic Toán lớp 4 Vòng 7 cấp Trường với 8 bộ đề chuẩn, công thức toán học chuẩn xác, hình vẽ vector trực quan, hiệu ứng âm thanh sinh động và hỗ trợ bàn phím toàn diện.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

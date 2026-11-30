@@ -1,0 +1,383 @@
+import { useCallback, useState } from 'react';
+import { ListTree, X } from 'lucide-react';
+import {
+  ExamAttemptRecord,
+  ExamSet,
+  GameMode,
+  Question,
+  StudentProgress,
+  TopicId,
+} from './types/quiz';
+import {
+  loadQuestionBank,
+  loadStudentProgress,
+  resetQuestionBankToDefault,
+  saveQuestionBank,
+  saveStudentProgress,
+  TOPICS,
+} from './data/defaultBank';
+import { ActiveRoute, Header } from './components/Header';
+import { TableOfContentsSidebar } from './components/TableOfContentsSidebar';
+import { HomeDashboard } from './components/HomeDashboard';
+import { GameArena } from './components/GameArena';
+import { AdminPanel } from './components/AdminPanel';
+import { soundEngine } from './utils/sound';
+
+interface ActiveSession {
+  sessionId: number;
+  examId: string;
+  title: string;
+  subtitle: string;
+  mode: GameMode;
+  durationMinutes: number;
+  questions: Question[];
+}
+
+function shuffleArray<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export default function App() {
+  const [bank, setBank] = useState(() => loadQuestionBank());
+  const [progress, setProgress] = useState<StudentProgress>(() => loadStudentProgress());
+
+  const [route, setRoute] = useState<ActiveRoute>('home');
+  const [focusedExamId, setFocusedExamId] = useState<string | null>(null);
+  const [focusedTopicId, setFocusedTopicId] = useState<TopicId | null>(null);
+  const [session, setSession] = useState<ActiveSession | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
+
+  const updateBank = useCallback((next: { examSets: ExamSet[]; questions: Question[] }) => {
+    setBank(next);
+    saveQuestionBank(next);
+  }, []);
+
+  const handleNavigate = (nextRoute: ActiveRoute) => {
+    soundEngine.playClick();
+    setRoute(nextRoute);
+    if (nextRoute !== 'play') {
+      setSession(null);
+    }
+    if (nextRoute === 'exams') {
+      setFocusedExamId(null);
+    }
+    if (nextRoute === 'topics') {
+      setFocusedTopicId(null);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartExam = (examId: string, mode: GameMode) => {
+    soundEngine.playClick();
+    const exam = bank.examSets.find((e) => e.id === examId) ?? bank.examSets[0];
+    if (!exam) return;
+    const examQuestions = bank.questions
+      .filter((q) => q.examId === exam.id)
+      .sort((a, b) => a.order - b.order);
+
+    setSession({
+      sessionId: Date.now(),
+      examId: exam.id,
+      title: exam.code,
+      subtitle:
+        mode === 'exam'
+          ? `Thi thử bấm giờ ${exam.durationMinutes} phút · ${exam.round}`
+          : `Chế độ luyện tập từng câu · ${exam.round}`,
+      mode,
+      durationMinutes: exam.durationMinutes,
+      questions: examQuestions,
+    });
+    setRoute('play');
+    setMobileTocOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartTopic = (topicId: TopicId) => {
+    soundEngine.playClick();
+    const topic = TOPICS.find((t) => t.id === topicId);
+    const topicQuestions = shuffleArray(
+      bank.questions.filter((q) => q.topic === topicId)
+    ).slice(0, 20);
+    setSession({
+      sessionId: Date.now(),
+      examId: `topic-${topicId}`,
+      title: `Chuyên đề: ${topic?.shortName ?? topicId}`,
+      subtitle: `${topicQuestions.length} câu hỏi chọn lọc từ 8 bộ đề Vòng 7`,
+      mode: 'practice',
+      durationMinutes: 25,
+      questions: topicQuestions,
+    });
+    setRoute('play');
+    setMobileTocOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartClimbGame = () => {
+    soundEngine.playClick();
+    const picked = shuffleArray(bank.questions).slice(0, 10);
+    setSession({
+      sessionId: Date.now(),
+      examId: 'climb-challenge',
+      title: 'Leo Núi Trí Tuệ Violympic',
+      subtitle: 'Vượt 10 thử thách ngẫu nhiên · 3 trái tim · Giữ chuỗi combo điểm cao!',
+      mode: 'climb',
+      durationMinutes: 15,
+      questions: picked,
+    });
+    setRoute('play');
+    setMobileTocOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFinishAttempt = useCallback(
+    (record: ExamAttemptRecord, bestStreakInRun: number) => {
+      setProgress((prev) => {
+        const nextBestByExam = { ...prev.bestByExam };
+        const isStandardExam = bank.examSets.some((e) => e.id === record.examId);
+        if (isStandardExam) {
+          const old = nextBestByExam[record.examId];
+          nextBestByExam[record.examId] = {
+            bestScore: Math.max(old?.bestScore ?? 0, record.score),
+            bestCorrect: Math.max(old?.bestCorrect ?? 0, record.correctCount),
+            totalCount: record.totalCount,
+            stars: Math.max(old?.stars ?? 0, record.stars),
+            attempts: (old?.attempts ?? 0) + 1,
+          };
+        }
+
+        const totalStars = Object.values(nextBestByExam).reduce((sum, e) => sum + e.stars, 0);
+
+        const nextProgress: StudentProgress = {
+          totalStars,
+          totalCorrect: prev.totalCorrect + record.correctCount,
+          totalAttempted: prev.totalAttempted + record.totalCount,
+          bestStreak: Math.max(prev.bestStreak, bestStreakInRun),
+          bestByExam: nextBestByExam,
+          recentHistory: [record, ...prev.recentHistory].slice(0, 20),
+        };
+        saveStudentProgress(nextProgress);
+        return nextProgress;
+      });
+    },
+    [bank.examSets]
+  );
+
+  // Admin handlers
+  const handleSaveQuestion = (question: Question) => {
+    const exists = bank.questions.some((q) => q.id === question.id);
+    const nextQuestions = exists
+      ? bank.questions.map((q) => (q.id === question.id ? question : q))
+      : [...bank.questions, question];
+    updateBank({ examSets: bank.examSets, questions: nextQuestions });
+  };
+
+  const handleDeleteQuestion = (questionId: string) => {
+    updateBank({
+      examSets: bank.examSets,
+      questions: bank.questions.filter((q) => q.id !== questionId),
+    });
+  };
+
+  const handleSaveExamSet = (examSet: ExamSet) => {
+    const exists = bank.examSets.some((e) => e.id === examSet.id);
+    const nextExams = exists
+      ? bank.examSets.map((e) => (e.id === examSet.id ? examSet : e))
+      : [...bank.examSets, examSet];
+    updateBank({ examSets: nextExams, questions: bank.questions });
+  };
+
+  const handleDeleteExamSet = (examId: string) => {
+    updateBank({
+      examSets: bank.examSets.filter((e) => e.id !== examId),
+      questions: bank.questions.filter((q) => q.examId !== examId),
+    });
+  };
+
+  const handleResetDefault = () => {
+    const fresh = resetQuestionBankToDefault();
+    setBank(fresh);
+  };
+
+  const nextExamForSession = (() => {
+    if (!session) return undefined;
+    const idx = bank.examSets.findIndex((e) => e.id === session.examId);
+    if (idx >= 0 && idx < bank.examSets.length - 1) {
+      const nextExam = bank.examSets[idx + 1];
+      return () => handleStartExam(nextExam.id, session.mode);
+    }
+    return undefined;
+  })();
+
+  const showSidebarLayout = route !== 'play';
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F4F7FB] text-slate-900">
+      <Header
+        activeRoute={route}
+        onNavigate={handleNavigate}
+        onQuickStart={() => handleStartExam(bank.examSets[0]?.id ?? 'de-1', 'exam')}
+        mobileMenuOpen={mobileMenuOpen}
+        onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
+      />
+
+      {/* Mobile / Tablet Table-of-Contents trigger bar */}
+      {showSidebarLayout && (
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => setMobileTocOpen(true)}
+            className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 py-1.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer"
+          >
+            <ListTree className="w-4 h-4 text-blue-600" />
+            Mục lục 8 bộ đề &amp; Chuyên đề
+          </button>
+          <span className="text-xs text-slate-500 font-mono tabular-nums">
+            {progress.totalStars} ★ · {bank.questions.length} câu
+          </span>
+        </div>
+      )}
+
+      {/* Main Content Shell */}
+      <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
+        {/* Desktop Persistent Hierarchical Table of Contents */}
+        {showSidebarLayout && (
+          <TableOfContentsSidebar
+            examSets={bank.examSets}
+            questions={bank.questions}
+            progress={progress}
+            selectedExamId={focusedExamId}
+            selectedTopicId={focusedTopicId}
+            onSelectExam={(id) => {
+              soundEngine.playClick();
+              setFocusedExamId(id);
+              setFocusedTopicId(null);
+              setRoute('exams');
+            }}
+            onSelectTopic={(topicId) => {
+              soundEngine.playClick();
+              setFocusedTopicId(topicId);
+              setFocusedExamId(null);
+              setRoute('topics');
+            }}
+            onStartClimbGame={handleStartClimbGame}
+            onOpenAdmin={() => handleNavigate('admin')}
+            className="hidden lg:flex w-72 shrink-0 sticky top-16 h-[calc(100vh-4rem)]"
+          />
+        )}
+
+        {/* Mobile / Tablet Slide-over Table of Contents Drawer */}
+        {mobileTocOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mục lục bộ đề"
+            className="fixed inset-0 z-50 lg:hidden flex"
+          >
+            <div
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+              onClick={() => setMobileTocOpen(false)}
+            />
+            <div className="relative z-10 w-80 max-w-[85vw] bg-white h-full flex flex-col shadow-xl">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+                <span className="text-sm font-extrabold text-slate-900">Mục lục ôn luyện</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileTocOpen(false)}
+                  aria-label="Đóng mục lục"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <TableOfContentsSidebar
+                examSets={bank.examSets}
+                questions={bank.questions}
+                progress={progress}
+                selectedExamId={focusedExamId}
+                selectedTopicId={focusedTopicId}
+                onSelectExam={(id) => {
+                  soundEngine.playClick();
+                  setFocusedExamId(id);
+                  setFocusedTopicId(null);
+                  setRoute('exams');
+                  setMobileTocOpen(false);
+                }}
+                onSelectTopic={(topicId) => {
+                  soundEngine.playClick();
+                  setFocusedTopicId(topicId);
+                  setFocusedExamId(null);
+                  setRoute('topics');
+                  setMobileTocOpen(false);
+                }}
+                onStartClimbGame={handleStartClimbGame}
+                onOpenAdmin={() => {
+                  handleNavigate('admin');
+                  setMobileTocOpen(false);
+                }}
+                className="flex-1 border-r-0 overflow-hidden"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Primary Main Workspace */}
+        <main className="flex-1 min-w-0">
+          {route === 'play' && session ? (
+            <GameArena
+              key={`${session.examId}-${session.mode}-${session.sessionId}`}
+              title={session.title}
+              subtitle={session.subtitle}
+              examId={session.examId}
+              mode={session.mode}
+              durationMinutes={session.durationMinutes}
+              questions={session.questions}
+              onFinishAttempt={handleFinishAttempt}
+              onExit={() => handleNavigate('exams')}
+              onNextExam={nextExamForSession}
+            />
+          ) : route === 'admin' ? (
+            <AdminPanel
+              examSets={bank.examSets}
+              questions={bank.questions}
+              onSaveQuestion={handleSaveQuestion}
+              onDeleteQuestion={handleDeleteQuestion}
+              onSaveExamSet={handleSaveExamSet}
+              onDeleteExamSet={handleDeleteExamSet}
+              onImportBank={updateBank}
+              onResetDefault={handleResetDefault}
+            />
+          ) : (
+            <HomeDashboard
+              view={route === 'exams' ? 'exams' : route === 'topics' ? 'topics' : 'home'}
+              examSets={bank.examSets}
+              questions={bank.questions}
+              progress={progress}
+              focusedExamId={focusedExamId}
+              focusedTopicId={focusedTopicId}
+              onStartExam={handleStartExam}
+              onStartTopic={handleStartTopic}
+              onStartClimbGame={handleStartClimbGame}
+              onViewAllExams={() => {
+                setFocusedExamId(null);
+                setRoute('exams');
+              }}
+            />
+          )}
+        </main>
+      </div>
+
+      <footer className="border-t border-slate-200 bg-white mt-auto">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Violympic Toán Lớp 4 · Tuyển tập 8 đề ôn thi Vòng 7 Cấp Trường (2026 – 2027)</span>
+          <span>Hỗ trợ bàn phím A–D / 1–4 / Enter · Công thức KaTeX &amp; Hình vẽ Vector</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
