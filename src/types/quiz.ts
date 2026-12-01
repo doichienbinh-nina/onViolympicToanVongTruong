@@ -1,6 +1,7 @@
 export type TopicId =
   | 'numbers'
   | 'operations'
+  | 'fractions'
   | 'average'
   | 'measurement'
   | 'geometry'
@@ -50,6 +51,7 @@ export type DiagramKind =
   | 'green-square-frame'
   | 'rhombus-perp-diags'
   | 'sacks-total-kg'
+  | 'rect-parallelogram-mbnd'
   | 'custom-svg';
 
 export interface TableDiagramData {

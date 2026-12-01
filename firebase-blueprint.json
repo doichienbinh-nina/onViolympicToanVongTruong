@@ -115,6 +115,7 @@
           "enum": [
             "numbers",
             "operations",
+            "fractions",
             "average",
             "measurement",
             "geometry",

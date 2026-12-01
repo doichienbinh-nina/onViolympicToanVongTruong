@@ -71,7 +71,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <p className="text-sm font-semibold text-blue-700">
-                  Violympic Toán Lớp 4 · Vòng 7 Cấp Trường &amp; 95 Bài Tập 1 · Năm học 2026 – 2027
+                  Violympic Toán Lớp 4 · Vòng 7, 95 Bài Tập 1 &amp; 20 Đề Hay · Năm học 2026 – 2027
                 </p>
                 <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
                   Chinh phục {examSets.length} bộ đề Toán Violympic thật vui và sắc bén

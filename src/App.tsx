@@ -491,7 +491,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-auto">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>Violympic Toán Lớp 4 · Tuyển tập {bank.examSets.length} bộ đề ôn thi Vòng 7 &amp; 95 Bài Tập 1 (2026 – 2027)</span>
+          <span>Violympic Toán Lớp 4 · Tuyển tập {bank.examSets.length} bộ đề Vòng 7, 95 Bài Tập 1 &amp; 20 Đề Hay (2026 – 2027)</span>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
             <span>Hỗ trợ bàn phím A–D / 1–4 / Enter · Công thức KaTeX &amp; Hình vẽ Vector</span>
             <span className="font-semibold text-slate-700">Created by Fb Sương Bạch</span>

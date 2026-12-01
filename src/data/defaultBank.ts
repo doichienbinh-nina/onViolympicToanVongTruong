@@ -2,6 +2,8 @@ import { ExamSet, Question, StudentProgress, TopicMeta } from '../types/quiz';
 import { EXAMS_PART_1 } from './examsPart1';
 import { EXAMS_PART_2 } from './examsPart2';
 import { EXAMS_TAP1_QUESTIONS, TAP1_EXAM_SETS } from './examsTap1';
+import { EXAMS_HAY_PART1, HAY_EXAM_SETS_PART1 } from './examsHayPart1';
+import { EXAMS_HAY_PART2, HAY_EXAM_SETS_PART2 } from './examsHayPart2';
 
 export const TOPICS: TopicMeta[] = [
   {
@@ -17,6 +19,13 @@ export const TOPICS: TopicMeta[] = [
     shortName: 'Phép tính',
     description: 'Tính giá trị biểu thức chứa chữ, tính nhanh, tìm thành phần chưa biết và bất đẳng thức.',
     accentClass: 'text-indigo-700',
+  },
+  {
+    id: 'fractions',
+    name: 'Phân số & Phép tính phân số',
+    shortName: 'Phân số',
+    description: 'Rút gọn, so sánh phân số, cộng trừ nhân chia phân số, tìm phân số của một số và biến đổi tử mẫu.',
+    accentClass: 'text-fuchsia-700',
   },
   {
     id: 'average',
@@ -137,15 +146,19 @@ export const DEFAULT_EXAM_SETS: ExamSet[] = [
     description: 'Bộ đề mở rộng đầy đủ 40 câu theo tài liệu gốc: đường thẳng vuông góc – song song, sơ đồ Ven, dãy Fibonacci.',
   },
   ...TAP1_EXAM_SETS,
+  ...HAY_EXAM_SETS_PART1,
+  ...HAY_EXAM_SETS_PART2,
 ];
 
 export const DEFAULT_QUESTIONS: Question[] = [
   ...EXAMS_PART_1,
   ...EXAMS_PART_2,
   ...EXAMS_TAP1_QUESTIONS,
+  ...EXAMS_HAY_PART1,
+  ...EXAMS_HAY_PART2,
 ];
 
-const STORAGE_BANK_KEY = 'violympic_t4_bank_v2';
+const STORAGE_BANK_KEY = 'violympic_t4_bank_v4';
 const STORAGE_PROGRESS_KEY = 'violympic_t4_progress_v1';
 
 export interface StoredBank {

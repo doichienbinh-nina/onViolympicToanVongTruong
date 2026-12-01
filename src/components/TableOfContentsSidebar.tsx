@@ -56,7 +56,7 @@ export const TableOfContentsSidebar: React.FC<TableOfContentsSidebarProps> = ({
       <div className="p-5 border-b border-slate-100">
         <p className="text-xs font-semibold text-blue-700">Mục lục học tập</p>
         <h2 className="mt-1 text-base font-bold text-slate-900 leading-snug">
-          Toán Lớp 4 · Vòng 7 Cấp Trường
+          Violympic Toán Lớp 4 · Tổng hợp
         </h2>
         <p className="mt-1 text-xs text-slate-500 tabular-nums">
           {examSets.length} bộ đề · {questions.length} câu hỏi chuẩn

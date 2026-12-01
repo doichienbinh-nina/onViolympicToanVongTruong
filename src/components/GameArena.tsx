@@ -17,6 +17,7 @@ import {
   Trophy,
   Send,
   Home,
+  Lock,
 } from 'lucide-react';
 import { ExamAttemptRecord, GameMode, Question } from '../types/quiz';
 import { MathText } from './MathText';
@@ -335,7 +336,7 @@ export const GameArena: React.FC<GameArenaProps> = ({
         return;
       }
 
-      if (!isTyping && (e.key === 'h' || e.key === 'H') && mode !== 'exam') {
+      if (!isTyping && (e.key === 'h' || e.key === 'H') && mode !== 'exam' && currentAns.checked) {
         e.preventDefault();
         setShowHint((v) => !v);
         return;
@@ -853,15 +854,31 @@ export const GameArena: React.FC<GameArenaProps> = ({
               {mode !== 'exam' && (
                 <button
                   type="button"
+                  disabled={!currentAns.checked}
                   onClick={() => setShowHint((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                    showHint
-                      ? 'bg-amber-100 text-amber-900'
-                      : 'text-slate-600 hover:bg-slate-100'
+                  title={
+                    currentAns.checked
+                      ? 'Mở hoặc ẩn gợi ý giải (phím H)'
+                      : 'Chỉ có thể mở gợi ý giải sau khi trả lời câu hỏi'
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                    !currentAns.checked
+                      ? 'bg-slate-50 text-slate-400 border border-slate-200 cursor-not-allowed'
+                      : showHint
+                        ? 'bg-amber-100 text-amber-900 cursor-pointer'
+                        : 'bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer'
                   }`}
                 >
-                  <Lightbulb className="w-3.5 h-3.5" />
-                  Gợi ý (H)
+                  {currentAns.checked ? (
+                    <Lightbulb className="w-3.5 h-3.5" />
+                  ) : (
+                    <Lock className="w-3.5 h-3.5" />
+                  )}
+                  {currentAns.checked
+                    ? showHint
+                      ? 'Ẩn gợi ý giải (H)'
+                      : 'Gợi ý giải (H)'
+                    : 'Gợi ý giải (Trả lời để mở)'}
                 </button>
               )}
 
@@ -894,7 +911,7 @@ export const GameArena: React.FC<GameArenaProps> = ({
           {currentQuestion.diagram && (
             <MathDiagram
               diagram={currentQuestion.diagram}
-              showSolution={currentAns.checked || showHint}
+              showSolution={currentAns.checked && showHint}
             />
           )}
 
@@ -1131,18 +1148,16 @@ export const GameArena: React.FC<GameArenaProps> = ({
             </form>
           )}
 
-          {/* FEEDBACK & TEACHER EXPLANATION (Practice & Climb modes) */}
-          {mode !== 'exam' && (currentAns.checked || showHint) && (
+          {/* FEEDBACK & TEACHER EXPLANATION (Practice & Climb modes — explanation only unlocks after answering) */}
+          {mode !== 'exam' && currentAns.checked && (
             <div
               className={`rounded-xl p-4 sm:p-5 border animate-pop-in ${
-                currentAns.checked
-                  ? currentAns.isCorrect
-                    ? 'bg-emerald-50 border-emerald-200'
-                    : 'bg-rose-50 border-rose-200'
-                  : 'bg-amber-50 border-amber-200'
+                currentAns.isCorrect
+                  ? 'bg-emerald-50 border-emerald-200'
+                  : 'bg-rose-50 border-rose-200'
               }`}
             >
-              {currentAns.checked ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-bold text-sm sm:text-base">
                   {currentAns.isCorrect ? (
                     <>
@@ -1161,16 +1176,23 @@ export const GameArena: React.FC<GameArenaProps> = ({
                     </>
                   )}
                 </div>
-              ) : (
-                <div className="flex items-center gap-2 font-bold text-sm text-amber-900">
-                  <Lightbulb className="w-4 h-4 text-amber-700 shrink-0" />
-                  <span>Gợi ý phương pháp giải của Thầy/Cô</span>
+
+                <button
+                  type="button"
+                  onClick={() => setShowHint((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-white/90 hover:bg-white border border-slate-200 text-amber-800 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
+                  {showHint ? 'Ẩn gợi ý giải (H)' : 'Mở gợi ý giải (H)'}
+                </button>
+              </div>
+
+              {showHint && (
+                <div className="mt-3 pt-3 border-t border-slate-900/10 text-sm sm:text-base text-slate-800 leading-relaxed animate-pop-in">
+                  <p className="text-xs font-bold text-slate-600 mb-1">Hướng dẫn giải của Thầy/Cô:</p>
+                  <MathText text={currentQuestion.explanation} />
                 </div>
               )}
-
-              <div className="mt-2.5 text-sm sm:text-base text-slate-800 leading-relaxed">
-                <MathText text={currentQuestion.explanation} />
-              </div>
             </div>
           )}
 

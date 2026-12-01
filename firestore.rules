@@ -111,7 +111,7 @@ service cloud.firestore {
         data.examId is string && isValidId(data.examId) &&
         data.order is number && data.order >= 1 && data.order <= 500 &&
         data.type is string && data.type in ['mcq', 'fill', 'dual-fill'] &&
-        data.topic is string && data.topic in ['numbers', 'operations', 'average', 'measurement', 'geometry', 'word-problems', 'logic-time'] &&
+        data.topic is string && data.topic in ['numbers', 'operations', 'fractions', 'average', 'measurement', 'geometry', 'word-problems', 'logic-time'] &&
         data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
         data.correctAnswer is string && data.correctAnswer.size() <= 200 &&
         data.explanation is string && data.explanation.size() <= 2000 &&

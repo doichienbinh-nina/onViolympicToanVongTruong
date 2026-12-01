@@ -47,6 +47,7 @@ export const DIAGRAM_LABELS: Record<DiagramKind, string> = {
   'green-square-frame': 'Khung vuông xanh viền 2m quanh vuông vàng (Đề 8 - Câu 28)',
   'rhombus-perp-diags': 'Hình thoi hai đường chéo vuông góc (Đề 8 - Câu 32)',
   'sacks-total-kg': 'Tổng khối lượng 4 bao gạo và 1 bao rau (Đề 8 - Câu 36)',
+  'rect-parallelogram-mbnd': 'Hình chữ nhật ABCD chứa hình bình hành MBND (Cụm 06 - Câu 9)',
   'custom-svg': 'Hình vẽ SVG tùy chỉnh (Quản trị viên)',
 };
 
@@ -1440,6 +1441,75 @@ export const MathDiagram: React.FC<MathDiagramProps> = ({ diagram, showSolution 
           {/* Curved bracket */}
           <path d="M 60 128 Q 200 144 338 128" fill="none" stroke="#EA580C" strokeWidth={3} strokeLinecap="round" />
           <text x="200" y="156" textAnchor="middle" className="text-[16px] font-bold fill-blue-700">? kg</text>
+        </svg>
+      );
+      break;
+    }
+
+    case 'rect-parallelogram-mbnd': {
+      content = (
+        <svg
+          viewBox="0 0 380 176"
+          width="360"
+          height="168"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Hình chữ nhật ABCD có chiều rộng AD = 8 cm, điểm M trên cạnh AB với AM = 5 cm, điểm N trên cạnh DC tạo thành hình bình hành MBND"
+        >
+          {/* Base rectangle ABCD */}
+          <rect
+            x="64"
+            y="40"
+            width="252"
+            height="96"
+            fill="#F8FAFC"
+            stroke="#1E293B"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+          {/* Shaded parallelogram MBND */}
+          <polygon
+            points="124,40 316,40 256,136 64,136"
+            fill="#DBEAFE"
+            fillOpacity={0.75}
+            stroke="#1D4ED8"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+          {/* Right angle marks at A and C */}
+          {renderRightAngle(64, 40, 10, 10)}
+          {renderRightAngle(316, 136, -10, -10)}
+          {/* Dimension indicator AM = 5 cm */}
+          <line x1="64" y1="24" x2="124" y2="24" stroke="#64748B" strokeWidth={1.3} strokeDasharray="3 2" />
+          <text x="94" y="18" textAnchor="middle" className="text-[12px] font-semibold fill-slate-700">
+            5 cm
+          </text>
+          {/* Dimension indicator AD = 8 cm */}
+          <text x="34" y="92" textAnchor="middle" className="text-[12px] font-semibold fill-slate-700">
+            8 cm
+          </text>
+          {/* Vertex dots */}
+          <circle cx="124" cy="40" r="3" fill="#1D4ED8" />
+          <circle cx="256" cy="136" r="3" fill="#1D4ED8" />
+          {/* Vertex labels */}
+          <text x="54" y="34" textAnchor="end" className="text-[14px] italic font-bold fill-slate-900">
+            A
+          </text>
+          <text x="128" y="32" textAnchor="start" className="text-[14px] italic font-bold fill-blue-800">
+            M
+          </text>
+          <text x="324" y="34" textAnchor="start" className="text-[14px] italic font-bold fill-slate-900">
+            B
+          </text>
+          <text x="324" y="150" textAnchor="start" className="text-[14px] italic font-bold fill-slate-900">
+            C
+          </text>
+          <text x="256" y="156" textAnchor="middle" className="text-[14px] italic font-bold fill-blue-800">
+            N
+          </text>
+          <text x="54" y="150" textAnchor="end" className="text-[14px] italic font-bold fill-slate-900">
+            D
+          </text>
         </svg>
       );
       break;

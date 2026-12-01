@@ -3,8 +3,8 @@ import { ExamSet, Question } from '../types/quiz';
 export const TAP1_EXAM_SETS: ExamSet[] = [
   {
     id: 'tap1-bo-1',
-    code: 'Tập 1 · Bộ 1',
-    title: '95 Bài Violympic Tập 1 — Bộ 1: Lập số, Cấu tạo số & Đếm chữ số (ViO4.01 – ViO4.20)',
+    code: 'Đề số 9',
+    title: 'Đề luyện thi số 9 — Lập số, Cấu tạo số & Đếm chữ số (Tập 1: ViO4.01 – 20)',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
@@ -14,8 +14,8 @@ export const TAP1_EXAM_SETS: ExamSet[] = [
   },
   {
     id: 'tap1-bo-2',
-    code: 'Tập 1 · Bộ 2',
-    title: '95 Bài Violympic Tập 1 — Bộ 2: Trung bình cộng & Tổng – Hiệu (ViO4.21 – ViO4.45)',
+    code: 'Đề số 10',
+    title: 'Đề luyện thi số 10 — Trung bình cộng & Tổng – Hiệu (Tập 1: ViO4.21 – 45)',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
@@ -25,8 +25,8 @@ export const TAP1_EXAM_SETS: ExamSet[] = [
   },
   {
     id: 'tap1-bo-3',
-    code: 'Tập 1 · Bộ 3',
-    title: '95 Bài Violympic Tập 1 — Bộ 3: Trung bình cộng nâng cao & Dãy số (ViO4.46 – ViO4.70)',
+    code: 'Đề số 11',
+    title: 'Đề luyện thi số 11 — Trung bình cộng nâng cao & Dãy số (Tập 1: ViO4.46 – 70)',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
@@ -36,8 +36,8 @@ export const TAP1_EXAM_SETS: ExamSet[] = [
   },
   {
     id: 'tap1-bo-4',
-    code: 'Tập 1 · Bộ 4',
-    title: '95 Bài Violympic Tập 1 — Bộ 4: Tổng hợp nâng cao (ViO4.71 – ViO4.95)',
+    code: 'Đề số 12',
+    title: 'Đề luyện thi số 12 — Tổng hợp nâng cao (Tập 1: ViO4.71 – 95)',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
