@@ -985,7 +985,9 @@ export const GameArena: React.FC<GameArenaProps> = ({
                   ref={singleInputRef}
                   type="text"
                   inputMode={
-                    ['<', '>', '='].includes(currentQuestion.correctAnswer) ? 'text' : 'numeric'
+                    /^-?\d+$/.test(currentQuestion.correctAnswer.replace(/\s+/g, ''))
+                      ? 'numeric'
+                      : 'text'
                   }
                   disabled={mode !== 'exam' && currentAns.checked}
                   value={currentAns.value}
@@ -1089,7 +1091,11 @@ export const GameArena: React.FC<GameArenaProps> = ({
                 <input
                   ref={dualInput2Ref}
                   type="text"
-                  inputMode="numeric"
+                  inputMode={
+                    /^-?\d+$/.test((currentQuestion.dualAnswers?.[1] ?? '').trim())
+                      ? 'numeric'
+                      : 'text'
+                  }
                   disabled={mode !== 'exam' && currentAns.checked}
                   value={currentAns.dualValue?.[1] ?? ''}
                   onChange={(e) => {

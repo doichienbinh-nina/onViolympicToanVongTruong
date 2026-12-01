@@ -1,6 +1,7 @@
 export type TopicId =
   | 'numbers'
   | 'operations'
+  | 'average'
   | 'measurement'
   | 'geometry'
   | 'word-problems'

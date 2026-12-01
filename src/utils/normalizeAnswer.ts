@@ -12,6 +12,17 @@ export function normalizeSingleValue(raw: string): string {
   if (trimmed === '<' || trimmed === '>' || trimmed === '=') {
     return trimmed;
   }
+  // Support fractions like "1499/2" or "1 499 / 2"
+  const compactFraction = trimmed.replace(/\s+/g, '');
+  if (/^-?\d+\/\d+$/.test(compactFraction)) {
+    return compactFraction;
+  }
+  // Support decimal numbers with 1 or 2 fractional digits (e.g. "749,5" or "749.5")
+  const compactDecimal = trimmed.replace(/\s+/g, '');
+  if (/^-?\d+[.,]\d{1,2}$/.test(compactDecimal)) {
+    const normalizedDec = compactDecimal.replace(',', '.');
+    return String(Number(normalizedDec));
+  }
   const strippedNumeric = trimmed.replace(/[\s.,]/g, '');
   if (/^-?\d+$/.test(strippedNumeric)) {
     // Strip leading zeros unless value is "0"

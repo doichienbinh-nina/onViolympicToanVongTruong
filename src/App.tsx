@@ -160,12 +160,12 @@ export default function App() {
     const topic = TOPICS.find((t) => t.id === topicId);
     const topicQuestions = shuffleArray(
       bank.questions.filter((q) => q.topic === topicId)
-    ).slice(0, 20);
+    ).slice(0, 25);
     setSession({
       sessionId: Date.now(),
       examId: `topic-${topicId}`,
       title: `Chuyên đề: ${topic?.shortName ?? topicId}`,
-      subtitle: `${topicQuestions.length} câu hỏi chọn lọc từ 8 bộ đề Vòng 7`,
+      subtitle: `${topicQuestions.length} câu hỏi chọn lọc từ ${bank.examSets.length} bộ đề Violympic Toán 4`,
       mode: 'practice',
       durationMinutes: 25,
       questions: topicQuestions,
@@ -305,7 +305,7 @@ export default function App() {
           { examSets: DEFAULT_EXAM_SETS, questions: DEFAULT_QUESTIONS },
           prevBank
         ),
-      'Đã khôi phục 8 bộ đề gốc trên Cloud'
+      `Đã khôi phục ${DEFAULT_EXAM_SETS.length} bộ đề gốc trên Cloud`
     );
   };
 
@@ -341,7 +341,7 @@ export default function App() {
             className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 py-1.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer"
           >
             <ListTree className="w-4 h-4 text-blue-600" />
-            Mục lục 8 bộ đề &amp; Chuyên đề
+            Mục lục {bank.examSets.length} bộ đề &amp; Chuyên đề
           </button>
           <span className="text-xs text-slate-500 font-mono tabular-nums">
             {progress.totalStars} ★ · {bank.questions.length} câu
@@ -491,7 +491,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-auto">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>Violympic Toán Lớp 4 · Tuyển tập 8 đề ôn thi Vòng 7 Cấp Trường (2026 – 2027)</span>
+          <span>Violympic Toán Lớp 4 · Tuyển tập {bank.examSets.length} bộ đề ôn thi Vòng 7 &amp; 95 Bài Tập 1 (2026 – 2027)</span>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
             <span>Hỗ trợ bàn phím A–D / 1–4 / Enter · Công thức KaTeX &amp; Hình vẽ Vector</span>
             <span className="font-semibold text-slate-700">Created by Fb Sương Bạch</span>

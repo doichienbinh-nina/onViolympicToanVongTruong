@@ -71,10 +71,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <p className="text-sm font-semibold text-blue-700">
-                  Violympic Toán Lớp 4 · Vòng 7 Cấp Trường · Năm học 2026 – 2027
+                  Violympic Toán Lớp 4 · Vòng 7 Cấp Trường &amp; 95 Bài Tập 1 · Năm học 2026 – 2027
                 </p>
                 <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
-                  Chinh phục 8 bộ đề Toán Violympic thật vui và sắc bén
+                  Chinh phục {examSets.length} bộ đề Toán Violympic thật vui và sắc bén
                 </h1>
                 <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-2xl">
                   Ôn luyện toàn bộ {questions.length} câu hỏi chuẩn có hình vẽ toán học trực quan,
@@ -186,7 +186,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tabular-nums">
                 {questions.length}
               </p>
-              <p className="mt-1 text-xs text-slate-500">Từ {examSets.length} đề chuẩn Vòng 7</p>
+              <p className="mt-1 text-xs text-slate-500">Từ {examSets.length} bộ đề ôn luyện chuẩn</p>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
               <p className="text-xs font-semibold text-slate-500">Tổng sao đạt được</p>
@@ -226,10 +226,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               >
                 {focusedExamId && view === 'exams'
                   ? visibleExams[0]?.title ?? 'Chi tiết bộ đề'
-                  : 'Tuyển tập 8 Bộ Đề Thi Violympic Vòng 7'}
+                  : `Tuyển tập ${examSets.length} Bộ Đề Ôn Luyện Violympic Toán 4`}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                Chọn chế độ Luyện tập để xem hướng dẫn từng câu hoặc Thi thử 30 phút tính thang 300 điểm.
+                Chọn chế độ Luyện tập để xem hướng dẫn từng câu hoặc Thi thử bấm giờ chinh phục điểm tối đa.
               </p>
             </div>
 

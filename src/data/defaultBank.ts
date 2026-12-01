@@ -1,6 +1,7 @@
 import { ExamSet, Question, StudentProgress, TopicMeta } from '../types/quiz';
 import { EXAMS_PART_1 } from './examsPart1';
 import { EXAMS_PART_2 } from './examsPart2';
+import { EXAMS_TAP1_QUESTIONS, TAP1_EXAM_SETS } from './examsTap1';
 
 export const TOPICS: TopicMeta[] = [
   {
@@ -16,6 +17,13 @@ export const TOPICS: TopicMeta[] = [
     shortName: 'Phép tính',
     description: 'Tính giá trị biểu thức chứa chữ, tính nhanh, tìm thành phần chưa biết và bất đẳng thức.',
     accentClass: 'text-indigo-700',
+  },
+  {
+    id: 'average',
+    name: 'Trung bình cộng',
+    shortName: 'Trung bình cộng',
+    description: 'Tính trung bình cộng dãy cách đều, trung bình có trọng số, bài toán nhiều hơn hoặc ít hơn mức trung bình.',
+    accentClass: 'text-violet-700',
   },
   {
     id: 'measurement',
@@ -128,11 +136,16 @@ export const DEFAULT_EXAM_SETS: ExamSet[] = [
     durationMinutes: 40,
     description: 'Bộ đề mở rộng đầy đủ 40 câu theo tài liệu gốc: đường thẳng vuông góc – song song, sơ đồ Ven, dãy Fibonacci.',
   },
+  ...TAP1_EXAM_SETS,
 ];
 
-export const DEFAULT_QUESTIONS: Question[] = [...EXAMS_PART_1, ...EXAMS_PART_2];
+export const DEFAULT_QUESTIONS: Question[] = [
+  ...EXAMS_PART_1,
+  ...EXAMS_PART_2,
+  ...EXAMS_TAP1_QUESTIONS,
+];
 
-const STORAGE_BANK_KEY = 'violympic_t4_bank_v1';
+const STORAGE_BANK_KEY = 'violympic_t4_bank_v2';
 const STORAGE_PROGRESS_KEY = 'violympic_t4_progress_v1';
 
 export interface StoredBank {

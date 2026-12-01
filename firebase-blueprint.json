@@ -115,6 +115,7 @@
           "enum": [
             "numbers",
             "operations",
+            "average",
             "measurement",
             "geometry",
             "word-problems",

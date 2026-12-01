@@ -26,6 +26,7 @@ const VALID_TYPES: QuestionType[] = ['mcq', 'fill', 'dual-fill'];
 const VALID_TOPICS: TopicId[] = [
   'numbers',
   'operations',
+  'average',
   'measurement',
   'geometry',
   'word-problems',
