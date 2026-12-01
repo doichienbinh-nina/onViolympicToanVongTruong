@@ -187,16 +187,16 @@ export const GameArena: React.FC<GameArenaProps> = ({
     return () => window.clearInterval(id);
   }, [answers, bestStreakRun, finishSession, finished, mode]);
 
-  // Auto-focus fill inputs when changing question
+  // Auto-focus fill inputs when changing question & auto-open explanation once answered
   useEffect(() => {
-    setShowHint(false);
+    setShowHint(mode !== 'exam' && currentAns.checked);
     if (finished || !currentQuestion) return;
     if (currentQuestion.type === 'fill' && !currentAns.checked) {
       window.setTimeout(() => singleInputRef.current?.focus(), 40);
     } else if (currentQuestion.type === 'dual-fill' && !currentAns.checked) {
       window.setTimeout(() => dualInput1Ref.current?.focus(), 40);
     }
-  }, [currentIndex, finished, currentQuestion, currentAns.checked]);
+  }, [currentIndex, finished, currentQuestion, currentAns.checked, mode]);
 
   const handleToggleMute = useCallback(() => {
     const nowMuted = soundEngine.toggleMute();
@@ -1189,7 +1189,7 @@ export const GameArena: React.FC<GameArenaProps> = ({
 
               {showHint && (
                 <div className="mt-3 pt-3 border-t border-slate-900/10 text-sm sm:text-base text-slate-800 leading-relaxed animate-pop-in">
-                  <p className="text-xs font-bold text-slate-600 mb-1">Hướng dẫn giải của Thầy/Cô:</p>
+                  <p className="text-xs font-bold text-slate-600 mb-1">Hướng dẫn giải:</p>
                   <MathText text={currentQuestion.explanation} />
                 </div>
               )}

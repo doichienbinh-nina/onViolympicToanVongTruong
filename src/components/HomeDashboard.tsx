@@ -70,16 +70,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             {/* Primary Hero Anchor */}
             <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <p className="text-sm font-semibold text-blue-700">
-                  Violympic Toán Lớp 4 · Vòng 7, 95 Bài Tập 1 &amp; 20 Đề Hay · Năm học 2026 – 2027
-                </p>
-                <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
+                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
                   Chinh phục {examSets.length} bộ đề Toán Violympic thật vui và sắc bén
                 </h1>
                 <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-2xl">
                   Ôn luyện toàn bộ {questions.length} câu hỏi chuẩn có hình vẽ toán học trực quan,
-                  công thức rõ ràng, hướng dẫn giải chi tiết của thầy cô và hỗ trợ trả lời nhanh
-                  bằng bàn phím.
+                  công thức rõ ràng, hướng dẫn giải chi tiết và hỗ trợ trả lời nhanh bằng bàn phím.
                 </p>
               </div>
 
