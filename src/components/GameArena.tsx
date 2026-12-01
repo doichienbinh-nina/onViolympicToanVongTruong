@@ -1148,7 +1148,7 @@ export const GameArena: React.FC<GameArenaProps> = ({
             </form>
           )}
 
-          {/* FEEDBACK & TEACHER EXPLANATION (Practice & Climb modes — explanation only unlocks after answering) */}
+          {/* FEEDBACK & EXPLANATION (Practice & Climb modes — automatically appears after answering) */}
           {mode !== 'exam' && currentAns.checked && (
             <div
               className={`rounded-xl p-4 sm:p-5 border animate-pop-in ${
@@ -1157,34 +1157,23 @@ export const GameArena: React.FC<GameArenaProps> = ({
                   : 'bg-rose-50 border-rose-200'
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-bold text-sm sm:text-base">
-                  {currentAns.isCorrect ? (
-                    <>
-                      <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
-                      <span className="text-emerald-900">
-                        Chính xác! +10 điểm {streak >= 3 ? `· Chuỗi ${streak} câu đúng liên tiếp!` : ''}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="w-5 h-5 text-rose-700 shrink-0" />
-                      <span className="text-rose-900">
-                        Chưa đúng rồi! Đáp án đúng là:{' '}
-                        <MathText text={formatCorrectAnswerDisplay(currentQuestion)} />
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowHint((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-white/90 hover:bg-white border border-slate-200 text-amber-800 transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
-                  {showHint ? 'Ẩn gợi ý giải (H)' : 'Mở gợi ý giải (H)'}
-                </button>
+              <div className="flex items-center gap-2 font-bold text-sm sm:text-base">
+                {currentAns.isCorrect ? (
+                  <>
+                    <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <span className="text-emerald-900">
+                      Chính xác! +10 điểm {streak >= 3 ? `· Chuỗi ${streak} câu đúng liên tiếp!` : ''}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="w-5 h-5 text-rose-700 shrink-0" />
+                    <span className="text-rose-900">
+                      Chưa đúng rồi! Đáp án đúng là:{' '}
+                      <MathText text={formatCorrectAnswerDisplay(currentQuestion)} />
+                    </span>
+                  </>
+                )}
               </div>
 
               {showHint && (
