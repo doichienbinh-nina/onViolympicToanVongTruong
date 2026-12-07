@@ -1,4 +1,4 @@
-import { ExamSet, Question, StudentProgress, TopicMeta } from '../types/quiz';
+import { ExamSet, GameMode, Question, SavedSessionState, StudentProgress, TopicMeta } from '../types/quiz';
 import { EXAMS_PART_1 } from './examsPart1';
 import { EXAMS_PART_2 } from './examsPart2';
 import { EXAMS_TAP1_QUESTIONS, TAP1_EXAM_SETS } from './examsTap1';
@@ -163,6 +163,7 @@ export const DEFAULT_QUESTIONS: Question[] = [
 
 const STORAGE_BANK_KEY = 'violympic_t4_bank_v5';
 const STORAGE_PROGRESS_KEY = 'violympic_t4_progress_v1';
+const STORAGE_SESSIONS_KEY = 'violympic_t4_active_sessions_v1';
 
 export interface StoredBank {
   examSets: ExamSet[];
@@ -206,6 +207,7 @@ export const EMPTY_PROGRESS: StudentProgress = {
   bestStreak: 0,
   bestByExam: {},
   recentHistory: [],
+  wrongQuestionBank: {},
 };
 
 export function loadStudentProgress(): StudentProgress {
@@ -214,7 +216,11 @@ export function loadStudentProgress(): StudentProgress {
     if (!raw) return EMPTY_PROGRESS;
     const parsed = JSON.parse(raw) as StudentProgress;
     if (typeof parsed.totalStars === 'number' && parsed.bestByExam) {
-      return parsed;
+      return {
+        ...EMPTY_PROGRESS,
+        ...parsed,
+        wrongQuestionBank: parsed.wrongQuestionBank ?? {},
+      };
     }
   } catch {
     // ignore
@@ -227,5 +233,35 @@ export function saveStudentProgress(progress: StudentProgress): void {
     localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(progress));
   } catch {
     // ignore
+  }
+}
+
+export function buildSessionKey(examId: string, mode: GameMode): string {
+  return `${examId}::${mode}`;
+}
+
+export function loadSavedSessions(): Record<string, SavedSessionState> {
+  try {
+    const raw = localStorage.getItem(STORAGE_SESSIONS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, SavedSessionState>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const valid: Record<string, SavedSessionState> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (v && Array.isArray(v.questions) && v.questions.length > 0 && v.examId && v.mode) {
+        valid[k] = v;
+      }
+    }
+    return valid;
+  } catch {
+    return {};
+  }
+}
+
+export function saveSavedSessions(sessions: Record<string, SavedSessionState>): void {
+  try {
+    localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(sessions));
+  } catch {
+    // ignore quota error
   }
 }

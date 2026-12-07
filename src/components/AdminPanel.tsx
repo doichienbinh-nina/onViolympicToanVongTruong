@@ -23,16 +23,33 @@ import {
 import { TOPICS } from '../data/defaultBank';
 import { MathText } from './MathText';
 import { DIAGRAM_LABELS, MathDiagram } from './MathDiagram';
+import { SimulationRecord } from '../simulation/types';
+import { SimulationManager } from '../simulation/admin/SimulationManager';
+import {
+  AVATAR_CATALOG,
+  BADGE_CATALOG,
+  BOSS_CATALOG,
+  gameConfigService,
+  GameEngineConfig,
+  ITEM_CATALOG,
+  OUTFIT_CATALOG,
+  validateLevelTable,
+  XPRewardType,
+} from '../game';
 
 interface AdminPanelProps {
   examSets: ExamSet[];
   questions: Question[];
+  simulations: SimulationRecord[];
   onSaveQuestion: (question: Question) => void;
   onDeleteQuestion: (questionId: string) => void;
   onSaveExamSet: (examSet: ExamSet) => void;
   onDeleteExamSet: (examId: string) => void;
   onImportBank: (data: { examSets: ExamSet[]; questions: Question[] }) => void;
   onResetDefault: () => void;
+  onSaveSimulation: (record: SimulationRecord) => void;
+  onBatchSaveSimulations: (records: SimulationRecord[]) => void;
+  onDeleteSimulation: (simulationId: string) => void;
 }
 
 const MATH_SNIPPETS = [
@@ -49,14 +66,22 @@ const MATH_SNIPPETS = [
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   examSets,
   questions,
+  simulations,
   onSaveQuestion,
   onDeleteQuestion,
   onSaveExamSet,
   onDeleteExamSet,
   onImportBank,
   onResetDefault,
+  onSaveSimulation,
+  onBatchSaveSimulations,
+  onDeleteSimulation,
 }) => {
-  const [activeTab, setActiveTab] = useState<'questions' | 'exams'>('questions');
+  const [activeTab, setActiveTab] = useState<'questions' | 'exams' | 'simulations' | 'game-config'>('questions');
+  const [gameConfig, setGameConfig] = useState<GameEngineConfig>(() =>
+    gameConfigService.getConfig()
+  );
+  const [levelConfigErrors, setLevelConfigErrors] = useState<string[]>([]);
   const [filterExam, setFilterExam] = useState<string>('all');
   const [filterTopic, setFilterTopic] = useState<string>('all');
   const [search, setSearch] = useState('');
@@ -313,6 +338,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           >
             Bộ đề thi ({examSets.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('simulations')}
+            className={`px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'simulations'
+                ? 'bg-white text-blue-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Quản lý mô phỏng ({simulations.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('game-config')}
+            className={`px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'game-config'
+                ? 'bg-white text-blue-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Cấu hình Game Engine
+          </button>
         </div>
 
         {activeTab === 'questions' ? (
@@ -324,7 +371,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <Plus className="w-4 h-4" />
             Thêm câu hỏi mới
           </button>
-        ) : (
+        ) : activeTab === 'exams' ? (
           <button
             type="button"
             onClick={openNewExamSet}
@@ -333,7 +380,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <FolderPlus className="w-4 h-4" />
             Tạo bộ đề mới
           </button>
-        )}
+        ) : null}
       </div>
 
       {/* TAB 1: QUESTION BANK TABLE */}
@@ -549,6 +596,476 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* TAB 3: SIMULATION MANAGER */}
+      {activeTab === 'simulations' && (
+        <SimulationManager
+          exams={examSets}
+          questions={questions}
+          simulations={simulations}
+          onSaveSimulation={onSaveSimulation}
+          onBatchSaveSimulations={onBatchSaveSimulations}
+          onDeleteSimulation={onDeleteSimulation}
+        />
+      )}
+
+      {/* TAB 4: GAME ENGINE CONFIGURATION (SECTION 19 — LOCAL-FIRST TRANSPARENCY) */}
+      {activeTab === 'game-config' && (
+        <div className="space-y-6">
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-950 space-y-1.5">
+            <p className="font-bold">Lưu ý kiến trúc Local-First &amp; Chính sách dữ liệu (Section 19)</p>
+            <p className="text-xs sm:text-sm text-amber-900 leading-relaxed">
+              Cấu hình Game Engine dưới đây được lưu cục bộ trên trình duyệt này (không lưu khóa API
+              hay mật khẩu quản trị) nên không tự động đồng bộ sang trình duyệt của học sinh khác.
+              Thay đổi mức XP chỉ áp dụng cho các giao dịch mới; thay đổi ngưỡng Level không bao giờ
+              xóa XP hoặc thành tích học sinh đã đạt được.
+            </p>
+            <p className="text-xs font-mono text-amber-900/90 pt-1">
+              Config v{gameConfig.configVersion} · Schema v{gameConfig.schemaVersion} · Múi giờ:{' '}
+              {gameConfig.timezone} (GMT+7 theo đồng hồ thiết bị) · Cập nhật:{' '}
+              {new Date(gameConfig.updatedAt).toLocaleString('vi-VN')}
+            </p>
+          </div>
+
+          {/* Feature Switches + Save/Reset Controls */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Công tắc hệ thống Game Engine (Feature Flags)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Tắt Gamification hoặc XP sẽ vẫn bảo toàn đầy đủ điểm bài làm, lịch sử học tập và
+                  ngân hàng câu sai của học sinh.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const resetCfg = gameConfigService.resetToDefault();
+                    setGameConfig(resetCfg);
+                    setLevelConfigErrors([]);
+                    notify('Đã khôi phục toàn bộ cấu hình Game Engine mặc định trên trình duyệt này.');
+                  }}
+                  className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+                >
+                  Khôi phục mặc định
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const check = validateLevelTable(gameConfig.levels);
+                    if (!check.valid) {
+                      setLevelConfigErrors(check.errors);
+                      return;
+                    }
+                    setLevelConfigErrors([]);
+                    const saved = gameConfigService.saveConfig({
+                      ...gameConfig,
+                      levelDefinitions: gameConfig.levels,
+                    });
+                    setGameConfig(saved);
+                    notify('Đã lưu cấu hình Game Engine cục bộ — áp dụng ngay lập tức.');
+                  }}
+                  className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl cursor-pointer"
+                >
+                  Lưu cấu hình cục bộ
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {(
+                [
+                  [
+                    'enableGamification',
+                    'Bật Gamification tổng',
+                    'Công tắc tổng cho toàn bộ XP, Level, HUD và hiệu ứng game',
+                  ],
+                  [
+                    'enableXP',
+                    'Bật hệ thống XP',
+                    'Tính và ghi nhận điểm kinh nghiệm từ câu đúng và hoàn thành bài',
+                  ],
+                  [
+                    'enableLevelSystem',
+                    'Bật hệ thống Level',
+                    'Tính cấp độ, danh hiệu chiến binh và lộ trình thăng cấp',
+                  ],
+                  [
+                    'enableGameHUD',
+                    'Hiển thị Game HUD',
+                    'Hiển thị thanh nhân vật, cấp độ và tiến trình XP trên trang học',
+                  ],
+                  [
+                    'enableXPAnimation',
+                    'Hiệu ứng thông báo +XP',
+                    'Hiển thị thông báo +XP không chặn thao tác khi trả lời đúng',
+                  ],
+                  [
+                    'enableLevelUpAnimation',
+                    'Hiệu ứng thăng cấp Level Up',
+                    'Hiển thị màn hình vinh danh khi chiến binh đạt cấp độ mới',
+                  ],
+                  [
+                    'enableGameSound',
+                    'Âm thanh hiệu ứng game',
+                    'Phát âm thanh chúc mừng khi thăng cấp (vẫn tôn trọng nút tắt tiếng)',
+                  ],
+                ] as Array<
+                  [
+                    keyof Pick<
+                      GameEngineConfig,
+                      | 'enableGamification'
+                      | 'enableXP'
+                      | 'enableLevelSystem'
+                      | 'enableGameHUD'
+                      | 'enableXPAnimation'
+                      | 'enableLevelUpAnimation'
+                      | 'enableGameSound'
+                    >,
+                    string,
+                    string,
+                  ]
+                >
+              ).map(([flagKey, title, desc]) => {
+                const checked = gameConfig[flagKey];
+                return (
+                  <label
+                    key={flagKey}
+                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${
+                      checked
+                        ? 'bg-blue-50/50 border-blue-200'
+                        : 'bg-slate-50 border-slate-200 opacity-80'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) =>
+                        setGameConfig((prev) => ({
+                          ...prev,
+                          [flagKey]: e.target.checked,
+                        }))
+                      }
+                      className="mt-0.5 w-4 h-4 accent-blue-600 cursor-pointer shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-slate-900">{title}</p>
+                      <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">{desc}</p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Structured XP Reward Rules + Daily Cap */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Quy tắc thưởng XP (XP Reward Rules) &amp; Giới hạn chống cày điểm
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Chỉ áp dụng cho giao dịch mới sau khi lưu; không thay đổi các giao dịch XP đã ghi.
+                </p>
+              </div>
+              <label className="block space-y-1 text-xs font-bold text-slate-700 shrink-0">
+                <span>Giới hạn thưởng hoàn thành / bài / ngày</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={gameConfig.maxCompletionRewardsPerDay}
+                  onChange={(e) =>
+                    setGameConfig((prev) => ({
+                      ...prev,
+                      maxCompletionRewardsPerDay: Math.max(
+                        0,
+                        Math.min(20, Math.floor(Number(e.target.value) || 0))
+                      ),
+                    }))
+                  }
+                  className="w-40 px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl"
+                />
+              </label>
+            </div>
+
+            <div className="overflow-x-auto border border-slate-200 rounded-xl">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                  <tr>
+                    <th className="px-3.5 py-2.5 w-16">Bật</th>
+                    <th className="px-3.5 py-2.5">Mã quy tắc &amp; Mô tả</th>
+                    <th className="px-3.5 py-2.5 w-40">Số XP thưởng</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(
+                    [
+                      ['FIRST_CORRECT', 'xpFirstCorrect', 'Trả lời đúng câu hỏi lần đầu'],
+                      ['MISTAKE_CORRECTED', 'xpMistakeCorrected', 'Sửa đúng câu từng làm sai'],
+                      ['PRACTICE_COMPLETED', 'xpPracticeCompleted', 'Hoàn thành lượt luyện tập'],
+                      ['SCORE_80', 'xpScore80', 'Đạt từ 80% đến dưới 100% lần đầu'],
+                      ['PERFECT_PRACTICE', 'xpPerfectPractice', 'Đạt 100% lượt luyện tập lần đầu'],
+                      ['PERFECT_EXAM', 'xpPerfectExam', 'Đạt 100% bài thi thử lần đầu'],
+                    ] as Array<
+                      [
+                        XPRewardType,
+                        keyof Pick<
+                          GameEngineConfig,
+                          | 'xpFirstCorrect'
+                          | 'xpMistakeCorrected'
+                          | 'xpPracticeCompleted'
+                          | 'xpScore80'
+                          | 'xpPerfectPractice'
+                          | 'xpPerfectExam'
+                        >,
+                        string,
+                      ]
+                    >
+                  ).map(([ruleKey, flatField, fallbackDesc]) => {
+                    const rule = gameConfig.xpRewardRules[ruleKey];
+                    return (
+                      <tr key={ruleKey} className="bg-white">
+                        <td className="px-3.5 py-2.5">
+                          <input
+                            type="checkbox"
+                            aria-label={`Bật quy tắc ${ruleKey}`}
+                            checked={rule?.enabled ?? true}
+                            onChange={(e) => {
+                              const nextEnabled = e.target.checked;
+                              setGameConfig((prev) => ({
+                                ...prev,
+                                xpRewardRules: {
+                                  ...prev.xpRewardRules,
+                                  [ruleKey]: {
+                                    ...prev.xpRewardRules[ruleKey],
+                                    enabled: nextEnabled,
+                                  },
+                                },
+                              }));
+                            }}
+                            className="w-4 h-4 accent-blue-600 cursor-pointer"
+                          />
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          <p className="font-mono text-xs font-extrabold text-slate-800">
+                            {ruleKey}
+                          </p>
+                          <p className="text-xs text-slate-600">{fallbackDesc}</p>
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={2000}
+                            disabled={!(rule?.enabled ?? true)}
+                            value={rule?.xp ?? gameConfig[flatField]}
+                            onChange={(e) => {
+                              const nextXp = Math.max(0, Math.min(2000, Number(e.target.value) || 0));
+                              setGameConfig((prev) => ({
+                                ...prev,
+                                [flatField]: nextXp,
+                                xpRewardRules: {
+                                  ...prev.xpRewardRules,
+                                  [ruleKey]: {
+                                    ...prev.xpRewardRules[ruleKey],
+                                    xp: nextXp,
+                                  },
+                                },
+                              }));
+                            }}
+                            className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-200 rounded-lg disabled:opacity-50"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Extensible Level Engine Table Configuration (Section 11.1 & 19) */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Bảng cấu hình Level Engine ({gameConfig.levels.length} cấp độ — có thể mở rộng)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Level bắt đầu từ 1 (0 XP), ngưỡng XP tăng dần không trùng, danh hiệu không rỗng.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {gameConfig.levels.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGameConfig((prev) => {
+                        const nextLevels = prev.levels.slice(0, -1);
+                        return {
+                          ...prev,
+                          levels: nextLevels,
+                          levelDefinitions: nextLevels,
+                        };
+                      });
+                      setLevelConfigErrors([]);
+                    }}
+                    className="px-3 py-2 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl cursor-pointer"
+                  >
+                    Bỏ cấp cuối
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGameConfig((prev) => {
+                      const last = prev.levels[prev.levels.length - 1];
+                      const nextLevelNum = (last?.level ?? 0) + 1;
+                      const nextMinXp = (last?.minXp ?? 0) + 3500;
+                      const nextLevels = [
+                        ...prev.levels,
+                        {
+                          level: nextLevelNum,
+                          title: `Chiến binh Cấp ${nextLevelNum}`,
+                          minXp: nextMinXp,
+                        },
+                      ];
+                      return {
+                        ...prev,
+                        levels: nextLevels,
+                        levelDefinitions: nextLevels,
+                      };
+                    });
+                    setLevelConfigErrors([]);
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Thêm Level mới</span>
+                </button>
+              </div>
+            </div>
+
+            {levelConfigErrors.length > 0 && (
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 space-y-1">
+                <p className="font-bold">Bảng Level chưa hợp lệ:</p>
+                <ul className="list-disc pl-5 space-y-0.5">
+                  {levelConfigErrors.map((err, i) => (
+                    <li key={i}>{err}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="overflow-x-auto border border-slate-200 rounded-xl">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                  <tr>
+                    <th className="px-3.5 py-2.5 w-20">Level</th>
+                    <th className="px-3.5 py-2.5">Danh hiệu</th>
+                    <th className="px-3.5 py-2.5 w-44">XP tối thiểu</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {gameConfig.levels.map((entry, idx) => (
+                    <tr key={entry.level} className="bg-white">
+                      <td className="px-3.5 py-2 font-mono font-extrabold text-slate-800">
+                        Lv.{entry.level}
+                      </td>
+                      <td className="px-3.5 py-2">
+                        <input
+                          type="text"
+                          value={entry.title}
+                          onChange={(e) => {
+                            const nextTitle = e.target.value;
+                            setGameConfig((prev) => {
+                              const nextLevels = prev.levels.map((lv, i) =>
+                                i === idx ? { ...lv, title: nextTitle } : lv
+                              );
+                              return {
+                                ...prev,
+                                levels: nextLevels,
+                                levelDefinitions: nextLevels,
+                              };
+                            });
+                          }}
+                          className="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg"
+                        />
+                      </td>
+                      <td className="px-3.5 py-2">
+                        <input
+                          type="number"
+                          min={0}
+                          disabled={entry.level === 1}
+                          value={entry.minXp}
+                          onChange={(e) => {
+                            const nextXp = Math.max(0, Number(e.target.value) || 0);
+                            setGameConfig((prev) => {
+                              const nextLevels = prev.levels.map((lv, i) =>
+                                i === idx ? { ...lv, minXp: nextXp } : lv
+                              );
+                              return {
+                                ...prev,
+                                levels: nextLevels,
+                                levelDefinitions: nextLevels,
+                              };
+                            });
+                          }}
+                          className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-200 rounded-lg disabled:opacity-60"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <p className="text-xs font-bold text-slate-500">Nhân vật &amp; Trang phục</p>
+              <p className="text-lg font-extrabold text-slate-900 font-mono">
+                {AVATAR_CATALOG.length} Avatar · {OUTFIT_CATALOG.length} Trang phục
+              </p>
+              <p className="text-xs text-slate-500">
+                {AVATAR_CATALOG.map((a) => a.name).join(', ')}
+              </p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <p className="text-xs font-bold text-slate-500">Huy hiệu thành tích</p>
+              <p className="text-lg font-extrabold text-slate-900 font-mono">
+                {BADGE_CATALOG.length} Huy hiệu
+              </p>
+              <p className="text-xs text-slate-500">
+                {BADGE_CATALOG.slice(0, 4).map((b) => b.name).join(', ')}...
+              </p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <p className="text-xs font-bold text-slate-500">Kho vật phẩm</p>
+              <p className="text-lg font-extrabold text-slate-900 font-mono">
+                {ITEM_CATALOG.length} Vật phẩm
+              </p>
+              <p className="text-xs text-slate-500">
+                {ITEM_CATALOG.map((i) => i.name).join(', ')}
+              </p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5">
+              <p className="text-xs font-bold text-slate-500">Bản đồ &amp; Boss Challenge</p>
+              <p className="text-lg font-extrabold text-slate-900 font-mono">
+                {BOSS_CATALOG.length} Thử thách Boss
+              </p>
+              <p className="text-xs text-slate-500">
+                {BOSS_CATALOG.map((b) => b.name).join(', ')}
+              </p>
+            </div>
+          </div>
         </div>
       )}
 

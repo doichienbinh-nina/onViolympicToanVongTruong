@@ -33,13 +33,17 @@ class SoundEngine {
     return this.muted;
   }
 
-  public toggleMute(): boolean {
-    this.muted = !this.muted;
+  public setMuted(nextMuted: boolean): void {
+    this.muted = nextMuted;
     try {
       localStorage.setItem('violympic_muted', String(this.muted));
     } catch {
       // ignore
     }
+  }
+
+  public toggleMute(): boolean {
+    this.setMuted(!this.muted);
     if (!this.muted) {
       this.playClick();
     }

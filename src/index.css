@@ -2,18 +2,41 @@
 @import "katex/dist/katex.min.css";
 
 @theme {
-  --font-display: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Baloo 2", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-deep: #101C3D;
+  --color-royal-blue: #2563EB;
+  --color-energy-cyan: #20D9F5;
+  --color-magic-purple: #8B5CF6;
+  --color-treasure-gold: #FFC83D;
+  --color-success-green: #22C55E;
+  --color-coral-red: #FF647C;
+  --color-cloud-white: #F5FAFF;
+}
+
+:root {
+  --mw-navy: #101C3D;
+  --mw-navy-soft: #1B2E5E;
+  --mw-royal: #2563EB;
+  --mw-cyan: #20D9F5;
+  --mw-purple: #8B5CF6;
+  --mw-gold: #FFC83D;
+  --mw-green: #22C55E;
+  --mw-coral: #FF647C;
+  --mw-cloud: #F5FAFF;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    color: var(--mw-navy);
+    background-color: var(--mw-cloud);
     scroll-behavior: smooth;
   }
 
-  h1, h2, h3, h4 {
+  h1, h2, h3, .font-game-display {
     font-family: var(--font-display);
   }
 }
@@ -22,24 +45,194 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Fluid responsive typography calibrated for Grade 4 Vietnamese readability */
+.text-hero-fluid {
+  font-size: clamp(1.875rem, 1.35rem + 2.2vw, 3.25rem);
+  line-height: 1.12;
+}
+
+.text-section-fluid {
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.2;
+}
+
+.text-question-fluid {
+  font-size: clamp(1.2rem, 1.05rem + 0.65vw, 1.625rem);
+  line-height: 1.55;
+}
+
+.text-answer-fluid {
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.4;
+}
+
 /* Crisp KaTeX sizing harmonized with Vietnamese prose */
 .katex {
-  font-size: 1.08em;
+  font-size: 1.1em;
+  color: inherit;
 }
 
 .katex-display {
-  margin: 0.65rem 0;
+  margin: 0.75rem 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 0.25rem;
 }
 
-/* Tactile arcade-inspired but clean push buttons */
-.btn-tactile {
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease;
+/* Layered fantasy sky backdrop (subtle depth, zero flashing) */
+.bg-world-sky {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(32, 217, 245, 0.24), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 88% 15%, rgba(139, 92, 246, 0.26), transparent 60%),
+    linear-gradient(180deg, #101C3D 0%, #172A5C 52%, #1D3775 100%);
 }
-.btn-tactile:active:not(:disabled) {
+
+/* Tactile 3D Game Push Buttons — >= 44px touch target, physical press ledge */
+.btn-tactile,
+.btn-game {
+  position: relative;
+  min-height: 44px;
+  transition:
+    transform 130ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 130ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    filter 140ms ease;
+}
+
+.btn-tactile:active:not(:disabled),
+.btn-game:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.btn-game-royal {
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 4px 0 #1D4ED8,
+    0 8px 18px -6px rgba(37, 99, 235, 0.45);
+}
+.btn-game-royal:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-game-royal:active:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 0 #1D4ED8,
+    0 3px 8px -3px rgba(37, 99, 235, 0.4);
+}
+
+.btn-game-gold {
+  background: linear-gradient(180deg, #FFD866 0%, #FFC83D 100%);
+  color: #101C3D;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 4px 0 #D9950B,
+    0 8px 18px -6px rgba(217, 149, 11, 0.4);
+}
+.btn-game-gold:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+.btn-game-gold:active:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 #D9950B,
+    0 3px 8px -3px rgba(217, 149, 11, 0.35);
+}
+
+.btn-game-emerald {
+  background: linear-gradient(180deg, #34D399 0%, #22C55E 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 0 #15803D,
+    0 8px 18px -6px rgba(22, 163, 74, 0.4);
+}
+.btn-game-emerald:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.btn-game-emerald:active:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #15803D;
+}
+
+.btn-game-purple {
+  background: linear-gradient(180deg, #A78BFA 0%, #8B5CF6 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 #6D28D9,
+    0 8px 18px -6px rgba(109, 40, 217, 0.4);
+}
+.btn-game-purple:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-game-purple:active:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 #6D28D9;
+}
+
+.btn-game-cloud {
+  background: #FFFFFF;
+  color: #101C3D;
+  border: 1.5px solid #CBD5E1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 3px 0 #CBD5E1;
+}
+.btn-game-cloud:hover:not(:disabled) {
+  background: #F5FAFF;
+  border-color: #93C5FD;
+}
+.btn-game-cloud:active:not(:disabled) {
+  box-shadow: 0 1px 0 #CBD5E1;
+}
+
+.btn-game-answer {
+  box-shadow: 0 3px 0 rgba(16, 28, 61, 0.12);
+}
+.btn-game-answer:active:not(:disabled) {
   transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(16, 28, 61, 0.12);
+}
+
+/* Soft stylized island & quest cards */
+.island-card {
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+.island-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Purposeful compositor-only game animations */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes breathe-soft {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
 }
 
 @keyframes pop-in {
@@ -61,20 +254,67 @@
   80% { transform: translateX(3px); }
 }
 
+@keyframes star-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 4.6s ease-in-out infinite;
+}
+
+.animate-breathe-soft {
+  animation: breathe-soft 3.6s ease-in-out infinite;
+}
+
 .animate-pop-in {
-  animation: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pop-in 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-gentle-shake {
-  animation: gentle-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: gentle-shake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
+.animate-star-burst {
+  animation: star-burst 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Reduced motion support: both OS preference and explicit user toggle */
 @media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle,
+  .animate-breathe-soft,
   .animate-pop-in,
-  .animate-gentle-shake {
-    animation: none;
+  .animate-gentle-shake,
+  .animate-star-burst {
+    animation: none !important;
   }
-  .btn-tactile:active:not(:disabled) {
-    transform: none;
+  .btn-tactile:active:not(:disabled),
+  .btn-game:active:not(:disabled),
+  .island-card:hover {
+    transform: none !important;
   }
+}
+
+html[data-reduced-motion="true"] .animate-float-gentle,
+html[data-reduced-motion="true"] .animate-breathe-soft,
+html[data-reduced-motion="true"] .animate-pop-in,
+html[data-reduced-motion="true"] .animate-gentle-shake,
+html[data-reduced-motion="true"] .animate-star-burst {
+  animation: none !important;
+}
+
+html[data-reduced-motion="true"] .btn-tactile:active:not(:disabled),
+html[data-reduced-motion="true"] .btn-game:active:not(:disabled),
+html[data-reduced-motion="true"] .island-card:hover {
+  transform: none !important;
 }

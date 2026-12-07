@@ -267,6 +267,84 @@
         }
       },
       "required": ["uid", "role", "updatedAt"]
+    },
+    "SimulationConfig": {
+      "title": "SimulationConfig",
+      "description": "Interactive Grade 4 Math Lab simulation configuration linked to curriculum topics, exams, or questions. Publicly readable when published; strictly owner-writable.",
+      "type": "object",
+      "properties": {
+        "simulationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "templateVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": ["math", "science", "history-geo", "technology", "vietnamese"]
+        },
+        "zoneId": {
+          "type": "string",
+          "enum": ["arithmetic", "operations", "geometry", "measurement", "word-problems", "expressions", "logic", "data"]
+        },
+        "lessonIds": { "type": "array" },
+        "topicIds": { "type": "array" },
+        "questionIds": { "type": "array" },
+        "questionVersionId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 600 },
+        "parametersJson": { "type": "string", "maxLength": 4000 },
+        "unknowns": { "type": "array" },
+        "accessMode": { "type": "string", "enum": ["visualize_only", "guided_solution", "explore_sandbox"] },
+        "allowTypeABeforeAnswer": { "type": "boolean" },
+        "allowInExamMode": { "type": "boolean" },
+        "requireSequentialSteps": { "type": "boolean" },
+        "hiddenKeysInVisualize": { "type": "array" },
+        "hintStepsJson": { "type": "string", "maxLength": 4000 },
+        "sourceReference": { "type": "string", "maxLength": 200 },
+        "reviewStatus": { "type": "string", "enum": ["DRAFT", "NEED_REVIEW", "APPROVED", "REJECTED"] },
+        "publicationStatus": { "type": "string", "enum": ["unpublished", "published", "hidden"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "simulationId",
+        "templateId",
+        "templateVersion",
+        "subjectId",
+        "zoneId",
+        "lessonIds",
+        "topicIds",
+        "questionIds",
+        "questionVersionId",
+        "title",
+        "description",
+        "parametersJson",
+        "unknowns",
+        "accessMode",
+        "allowTypeABeforeAnswer",
+        "allowInExamMode",
+        "requireSequentialSteps",
+        "hiddenKeysInVisualize",
+        "hintStepsJson",
+        "sourceReference",
+        "reviewStatus",
+        "publicationStatus",
+        "createdAt",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -285,6 +363,10 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Restricted owner/admin role registry (strictly isolated, never publicly readable)."
+    },
+    "/simulations/{simulationId}": {
+      "schema": { "$ref": "#/entities/SimulationConfig" },
+      "description": "Published interactive Math Lab simulation configurations readable by students when published, writable exclusively by the verified app owner."
     }
   }
 }

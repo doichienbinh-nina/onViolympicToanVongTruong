@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Con lắc đơn – Mô phỏng Vật lý 11</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#1d2433;--muted:#5b6478;--accent:#2563eb;--accent2:#e11d48;--line:#dde3ee;--ok:#059669;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+header h1{font-size:1.25rem}
+header .tag{font-size:.85rem;color:var(--muted)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px;max-width:1400px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.stage{position:relative;height:min(78vh,680px);min-height:420px;padding:0}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:var(--radius);background:#fbfcff}
+.side{display:flex;flex-direction:column;gap:12px}
+.ctrl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;margin-bottom:10px}
+.ctrl label{font-size:.9rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.ctrl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+button.secondary{background:#e7ecf6;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout div{background:#f1f5ff;border-radius:10px;padding:8px}
+.readout small{display:block;color:var(--muted);font-size:.78rem}
+.readout b{font-variant-numeric:tabular-nums}
+h2{font-size:1rem;margin-bottom:8px}
+.checks label{display:flex;gap:6px;align-items:center;font-size:.9rem;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.note{font-size:.85rem;color:var(--muted)}
+.var{font-style:italic;font-family:"Times New Roman",serif}
+@media (max-width:900px){.app{grid-template-columns:1fr}.stage{height:62vh;min-height:320px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Con lắc đơn</h1>
+  <span class="tag">Vật lý 11 · Dao động điều hoà · Thí nghiệm ảo</span>
+</header>
+
+<main class="app">
+  <section class="card stage" id="stage"><canvas id="cv" aria-label="Khu vực mô phỏng con lắc đơn"></canvas></section>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Điều khiển</h2>
+      <div class="ctrl"><label for="L">Chiều dài dây <span class="var">l</span></label><output id="Lv"></output>
+        <input type="range" id="L" min="0.2" max="2" step="0.01" value="1"></div>
+      <div class="ctrl"><label for="A">Biên độ góc <span class="var">α</span><sub>0</sub></label><output id="Av"></output>
+        <input type="range" id="A" min="1" max="60" step="1" value="10"></div>
+      <div class="ctrl"><label for="G">Gia tốc trọng trường <span class="var">g</span></label><output id="Gv"></output>
+        <input type="range" id="G" min="1.6" max="24.8" step="0.1" value="9.8"></div>
+      <div class="btns">
+        <button id="btnRun">▶ Bắt đầu</button>
+        <button id="btnReset" class="secondary">↺ Đặt lại</button>
+        <button id="btnRec" class="secondary">＋ Ghi số liệu</button>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="chkVec" checked> Hiện vectơ vận tốc</label>
+        <label><input type="checkbox" id="chkTrail" checked> Hiện quỹ đạo</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Số đo</h2>
+      <div class="readout">
+        <div><small>Thời gian <span class="var">t</span></small><b id="rT">0,00 s</b></div>
+        <div><small>Li độ góc <span class="var">α</span></small><b id="rA">0°</b></div>
+        <div><small>Chu kì lí thuyết <span class="var">T</span> = 2π√(<span class="var">l</span>/<span class="var">g</span>)</small><b id="rP">–</b></div>
+        <div><small>Chu kì đo được</small><b id="rM">–</b></div>
+      </div>
+      <p class="note" style="margin-top:8px">Mô hình giải phương trình phi tuyến α″ = −(<span class="var">g</span>/<span class="var">l</span>)·sin α (RK4), nên với biên độ lớn chu kì đo được lớn hơn công thức gần đúng.</p>
+    </div>
+
+    <div class="card">
+      <h2>Bảng số liệu</h2>
+      <table><thead><tr><th>Lần</th><th><span class="var">l</span> (m)</th><th>α<sub>0</sub> (°)</th><th><span class="var">T</span> đo (s)</th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const fmt = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d).replace(".", ",") : "–";
+  const DEG = Math.PI / 180;
+
+  // ---------- MÔ HÌNH (tách khỏi giao diện) ----------
+  const P = { L: 1, A0: 10 * DEG, g: 9.8 };
+  const S = { t: 0, th: 0, w: 0, running: false, trail: [], lastCross: null, crosses: [], Tmeas: NaN };
+  const deriv = (th, w) => [w, -(P.g / P.L) * Math.sin(th)];
+  function rk4(dt) {
+    const [a1, b1] = deriv(S.th, S.w);
+    const [a2, b2] = deriv(S.th + a1 * dt / 2, S.w + b1 * dt / 2);
+    const [a3, b3] = deriv(S.th + a2 * dt / 2, S.w + b2 * dt / 2);
+    const [a4, b4] = deriv(S.th + a3 * dt, S.w + b3 * dt);
+    const prev = S.th;
+    S.th += dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
+    S.w  += dt / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+    S.t  += dt;
+    // đo chu kì: thời điểm qua VTCB theo chiều dương (nội suy tuyến tính)
+    if (prev < 0 && S.th >= 0) {
+      const tc = S.t - dt * S.th / (S.th - prev);
+      if (S.lastCross !== null) S.Tmeas = tc - S.lastCross;
+      S.lastCross = tc;
+    }
+  }
+  function reset() {
+    P.L = +$("L").value; P.A0 = +$("A").value * DEG; P.g = +$("G").value;
+    Object.assign(S, { t: 0, th: P.A0, w: 0, trail: [], lastCross: null, Tmeas: NaN });
+    setRunning(false); render(); updateText();
+  }
+
+  // ---------- VẼ ----------
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  let W = 0, H = 0;
+  function resize() {
+    // Đo kích thước canvas (CSS lo kích thước khung) — KHÔNG gán lại style.height để tránh vòng lặp phình khung
+    const dpr = window.devicePixelRatio || 1;
+    W = Math.max(200, cv.clientWidth); H = Math.max(260, cv.clientHeight);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render();
+  }
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    const ox = W / 2, oy = 40, scale = (H - 90) / 2.0;        // px trên 1 m (dây dài nhất 2 m vừa khung)
+    const len = P.L * scale, bx = ox + len * Math.sin(S.th), by = oy + len * Math.cos(S.th);
+    // giá treo + đường thẳng đứng
+    ctx.fillStyle = "#94a3b8"; ctx.fillRect(ox - 60, oy - 8, 120, 8);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = "#cbd5e1"; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + len + 30); ctx.stroke(); ctx.setLineDash([]);
+    if ($("chkTrail").checked && S.trail.length > 1) {
+      ctx.strokeStyle = "rgba(37,99,235,.25)"; ctx.lineWidth = 2; ctx.beginPath();
+      S.trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    }
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(bx, by); ctx.stroke();
+    if ($("chkVec").checked) {                                  // vectơ vận tốc: tiếp tuyến quỹ đạo, độ dài ∝ |v|
+      const v = S.w * P.L, k = 40, ex = Math.cos(S.th), ey = -Math.sin(S.th);
+      arrow(bx, by, bx + v * k * ex, by + v * k * ey, "#e11d48");
+    }
+    ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.arc(bx, by, 14, 0, 2 * Math.PI); ctx.fill();
+  }
+  function arrow(x1, y1, x2, y2, c) {
+    const d = Math.hypot(x2 - x1, y2 - y1); if (d < 3) return;
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 10 * Math.cos(a - .4), y2 - 10 * Math.sin(a - .4));
+    ctx.lineTo(x2 - 10 * Math.cos(a + .4), y2 - 10 * Math.sin(a + .4)); ctx.closePath(); ctx.fill();
+  }
+  function updateText() {
+    $("Lv").textContent = fmt(P.L) + " m"; $("Av").textContent = Math.round(P.A0 / DEG) + "°"; $("Gv").textContent = fmt(P.g, 1) + " m/s²";
+    $("rT").textContent = fmt(S.t) + " s"; $("rA").textContent = fmt(S.th / DEG, 1) + "°";
+    $("rP").textContent = fmt(2 * Math.PI * Math.sqrt(P.L / P.g), 3) + " s"; $("rM").textContent = fmt(S.Tmeas, 3) + (Number.isFinite(S.Tmeas) ? " s" : "");
+  }
+
+  // ---------- VÒNG LẶP: bước cố định, độc lập tốc độ khung hình ----------
+  const DT = 1 / 600; let acc = 0, last = 0;
+  function loop(ts) {
+    if (!S.running) return;
+    const frame = Math.min((ts - last) / 1000, 0.05); last = ts; acc += frame;
+    while (acc >= DT) { rk4(DT); acc -= DT; }
+    const scale = (H - 90) / 2.0, len = P.L * scale;
+    S.trail.push([W / 2 + len * Math.sin(S.th), 40 + len * Math.cos(S.th)]); if (S.trail.length > 240) S.trail.shift();
+    render(); updateText(); requestAnimationFrame(loop);
+  }
+  function setRunning(on) {
+    S.running = on; $("btnRun").textContent = on ? "⏸ Tạm dừng" : "▶ Bắt đầu";
+    if (on) { last = performance.now(); acc = 0; requestAnimationFrame(loop); }
+  }
+
+  // ---------- SỰ KIỆN ----------
+  ["L", "A", "G"].forEach(id => $(id).addEventListener("input", reset));
+  ["chkVec", "chkTrail"].forEach(id => $(id).addEventListener("change", render));
+  $("btnRun").addEventListener("click", () => setRunning(!S.running));
+  $("btnReset").addEventListener("click", reset);
+  let n = 0;
+  $("btnRec").addEventListener("click", () => {
+    if (!Number.isFinite(S.Tmeas)) { alertNote(); return; }
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${++n}</td><td>${fmt(P.L)}</td><td>${Math.round(P.A0 / DEG)}</td><td>${fmt(S.Tmeas, 3)}</td>`;
+    $("tb").appendChild(tr);
+  });
+  function alertNote() { $("rM").textContent = "Chạy ≥ 1 chu kì"; }
+  document.addEventListener("visibilitychange", () => { if (document.hidden && S.running) setRunning(false); });
+  new ResizeObserver(resize).observe($("stage"));
+  reset(); resize();
+})();
+</script>
+</body>
+</html>

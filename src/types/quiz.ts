@@ -131,6 +131,40 @@ export interface ExamAttemptRecord {
   completedAt: string;
 }
 
+export interface WrongQuestionEntry {
+  questionId: string;
+  wrongCount: number;
+  lastWrongAt: string;
+  lastUserAnswer?: string;
+}
+
+export interface AnswerState {
+  value: string;
+  dualValue?: [string, string];
+  checked: boolean;
+  isCorrect: boolean;
+}
+
+export interface SavedSessionState {
+  sessionKey: string;
+  attemptId?: string;
+  examId: string;
+  title: string;
+  subtitle: string;
+  mode: GameMode;
+  durationMinutes: number;
+  questions: Question[];
+  currentIndex: number;
+  answers: Record<string, AnswerState>;
+  flagged: Record<string, boolean>;
+  streak: number;
+  bestStreakRun: number;
+  hearts: number;
+  elapsedSeconds: number;
+  remainingSeconds: number;
+  updatedAt: string;
+}
+
 export interface StudentProgress {
   totalStars: number;
   totalCorrect: number;
@@ -147,6 +181,8 @@ export interface StudentProgress {
     }
   >;
   recentHistory: ExamAttemptRecord[];
+  /** Personal bank of questions answered incorrectly, cleared once conquered */
+  wrongQuestionBank?: Record<string, WrongQuestionEntry>;
 }
 
 export interface TopicMeta {

@@ -152,6 +152,55 @@ service cloud.firestore {
         data.updatedAt is timestamp && data.updatedAt == request.time;
     }
 
+    function isValidSimulation(data, simId) {
+      return data.keys().hasAll([
+          'simulationId', 'templateId', 'templateVersion', 'subjectId', 'zoneId',
+          'lessonIds', 'topicIds', 'questionIds', 'questionVersionId',
+          'title', 'description', 'parametersJson', 'unknowns', 'accessMode',
+          'allowTypeABeforeAnswer', 'allowInExamMode', 'requireSequentialSteps',
+          'hiddenKeysInVisualize', 'hintStepsJson', 'sourceReference',
+          'reviewStatus', 'publicationStatus', 'createdAt', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'simulationId', 'templateId', 'templateVersion', 'subjectId', 'zoneId',
+          'lessonIds', 'topicIds', 'questionIds', 'questionVersionId',
+          'title', 'description', 'parametersJson', 'unknowns', 'accessMode',
+          'allowTypeABeforeAnswer', 'allowInExamMode', 'requireSequentialSteps',
+          'hiddenKeysInVisualize', 'hintStepsJson', 'sourceReference',
+          'reviewStatus', 'publicationStatus', 'createdAt', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.simulationId is string && data.simulationId == simId && isValidId(data.simulationId) &&
+        data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 64 &&
+        data.templateVersion is string && data.templateVersion.size() >= 1 && data.templateVersion.size() <= 20 &&
+        data.subjectId is string && data.subjectId in ['math', 'science', 'history-geo', 'technology', 'vietnamese'] &&
+        data.zoneId is string && data.zoneId in ['arithmetic', 'operations', 'geometry', 'measurement', 'word-problems', 'expressions', 'logic', 'data'] &&
+        data.lessonIds is list && data.lessonIds.size() <= 20 &&
+        (data.lessonIds.size() == 0 || (data.lessonIds[0] is string && data.lessonIds[0].size() <= 64)) &&
+        data.topicIds is list && data.topicIds.size() <= 8 &&
+        (data.topicIds.size() == 0 || (data.topicIds[0] is string && data.topicIds[0].size() <= 40)) &&
+        data.questionIds is list && data.questionIds.size() <= 30 &&
+        (data.questionIds.size() == 0 || (data.questionIds[0] is string && data.questionIds[0].size() <= 64)) &&
+        data.questionVersionId is string && data.questionVersionId.size() <= 64 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.parametersJson is string && data.parametersJson.size() >= 2 && data.parametersJson.size() <= 4000 &&
+        data.unknowns is list && data.unknowns.size() <= 10 &&
+        (data.unknowns.size() == 0 || (data.unknowns[0] is string && data.unknowns[0].size() <= 64)) &&
+        data.accessMode is string && data.accessMode in ['visualize_only', 'guided_solution', 'explore_sandbox'] &&
+        data.allowTypeABeforeAnswer is bool &&
+        data.allowInExamMode is bool &&
+        data.requireSequentialSteps is bool &&
+        data.hiddenKeysInVisualize is list && data.hiddenKeysInVisualize.size() <= 10 &&
+        (data.hiddenKeysInVisualize.size() == 0 || (data.hiddenKeysInVisualize[0] is string && data.hiddenKeysInVisualize[0].size() <= 64)) &&
+        data.hintStepsJson is string && data.hintStepsJson.size() >= 2 && data.hintStepsJson.size() <= 4000 &&
+        data.sourceReference is string && data.sourceReference.size() <= 200 &&
+        data.reviewStatus is string && data.reviewStatus in ['DRAFT', 'NEED_REVIEW', 'APPROVED', 'REJECTED'] &&
+        data.publicationStatus is string && data.publicationStatus in ['unpublished', 'published', 'hidden'] &&
+        data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64 &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && isValidUid(data.updatedBy) &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
     // ===================== COLLECTION RULES =====================
 
     // 1. Exam Sets: Public student read (visibility == 'public'), strictly owner-only writes
@@ -210,6 +259,27 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidUid(adminId) && (request.auth.uid == adminId || isAdmin());
       allow list: if false;
       allow create, update, delete: if false;
+    }
+
+    // 5. Math Lab Simulations: Public student read ONLY when published; strictly owner-only writes
+    match /simulations/{simulationId} {
+      allow get: if isValidId(simulationId) && (resource == null || existing().publicationStatus == 'published' || isAdmin());
+      allow list: if existing().publicationStatus == 'published' || isAdmin();
+      allow create: if isSignedIn() && isValidId(simulationId) && isValidSimulation(incoming(), simulationId) && isAdmin();
+      allow update: if isSignedIn() && isValidId(simulationId) && isValidSimulation(incoming(), simulationId) && (
+        isAdmin() &&
+        incoming().simulationId == existing().simulationId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'templateId', 'templateVersion', 'subjectId', 'zoneId',
+          'lessonIds', 'topicIds', 'questionIds', 'questionVersionId',
+          'title', 'description', 'parametersJson', 'unknowns', 'accessMode',
+          'allowTypeABeforeAnswer', 'allowInExamMode', 'requireSequentialSteps',
+          'hiddenKeysInVisualize', 'hintStepsJson', 'sourceReference',
+          'reviewStatus', 'publicationStatus', 'updatedBy', 'updatedAt'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(simulationId) && isAdmin();
     }
   }
 }
