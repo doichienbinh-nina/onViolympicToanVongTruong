@@ -48,6 +48,14 @@ export const DIAGRAM_LABELS: Record<DiagramKind, string> = {
   'rhombus-perp-diags': 'Hình thoi hai đường chéo vuông góc (Đề 8 - Câu 32)',
   'sacks-total-kg': 'Tổng khối lượng 4 bao gạo và 1 bao rau (Đề 8 - Câu 36)',
   'rect-parallelogram-mbnd': 'Hình chữ nhật ABCD chứa hình bình hành MBND (Cụm 06 - Câu 9)',
+  'rect-obtuse-geif': 'Hình chữ nhật GHFJ có các đoạn EI, EF, IF đếm góc tù (Đề 21 - Câu 1)',
+  'paper-144-64': 'Tờ giấy ghép hình chữ nhật 144 cm² và hình vuông 64 cm² (Đề 21 - Câu 16 / Đề 22 - Câu 22)',
+  'bee-even-paths': 'Con ong đi theo đường số chẵn tới bông hoa (Đề 21 - Câu 22 / Đề 22 - Câu 18)',
+  'cubes-right-view-7': 'Khối lập phương nhìn từ bên phải (Đề 21 - Câu 25)',
+  'squares-lan-van-8': 'Lan và Vân xếp 8 hình vuông nhỏ (Đề 21 & Đề 22 - Câu 26)',
+  'square-diamond-eq': 'Phép tính hình vuông xanh và hình thoi xanh dương (Đề 21 - Câu 29 / Đề 22 - Câu 25)',
+  'mango-basket': 'Giỏ đựng toàn quả xoài vàng (Đề 22 - Câu 4)',
+  'toy-ball-car-price': 'Quả bóng 18 000 đồng và ô tô đồ chơi 25 000 đồng (Đề 22 - Câu 21)',
   'custom-svg': 'Hình vẽ SVG tùy chỉnh (Quản trị viên)',
 };
 
@@ -1249,14 +1257,18 @@ export const MathDiagram: React.FC<MathDiagramProps> = ({ diagram, showSolution 
     }
 
     case 'cut-corners-square': {
+      const isPurple = diagram.variant === 'purple';
+      const fill = isPurple ? '#DDD6FE' : '#FEF3C7';
+      const stroke = isPurple ? '#5B21B6' : '#92400E';
+      const dashStroke = isPurple ? '#7C3AED' : '#B45309';
       content = (
         <svg viewBox="0 0 180 176" width="175" height="170" className={SVG_BASE} role="img" aria-label="Miếng bìa hình vuông bị cắt bỏ 4 hình chữ nhật ở 4 góc">
-          <rect x="26" y="16" width="128" height="128" fill="#FEF3C7" stroke="#92400E" strokeWidth={2} />
+          <rect x="26" y="16" width="128" height="128" fill={fill} stroke={stroke} strokeWidth={2} />
           {/* 4 corner cutouts */}
-          <rect x="26" y="16" width="42" height="30" fill="#FFFFFF" stroke="#B45309" strokeWidth={1.6} strokeDasharray="5 4" />
-          <rect x="112" y="16" width="42" height="30" fill="#FFFFFF" stroke="#B45309" strokeWidth={1.6} strokeDasharray="5 4" />
-          <rect x="26" y="114" width="42" height="30" fill="#FFFFFF" stroke="#B45309" strokeWidth={1.6} strokeDasharray="5 4" />
-          <rect x="112" y="114" width="42" height="30" fill="#FFFFFF" stroke="#B45309" strokeWidth={1.6} strokeDasharray="5 4" />
+          <rect x="26" y="16" width="42" height="30" fill="#FFFFFF" stroke={dashStroke} strokeWidth={1.6} strokeDasharray="5 4" />
+          <rect x="112" y="16" width="42" height="30" fill="#FFFFFF" stroke={dashStroke} strokeWidth={1.6} strokeDasharray="5 4" />
+          <rect x="26" y="114" width="42" height="30" fill="#FFFFFF" stroke={dashStroke} strokeWidth={1.6} strokeDasharray="5 4" />
+          <rect x="112" y="114" width="42" height="30" fill="#FFFFFF" stroke={dashStroke} strokeWidth={1.6} strokeDasharray="5 4" />
         </svg>
       );
       break;
@@ -1509,6 +1521,424 @@ export const MathDiagram: React.FC<MathDiagramProps> = ({ diagram, showSolution 
           </text>
           <text x="54" y="150" textAnchor="end" className="text-[14px] italic font-bold fill-slate-900">
             D
+          </text>
+        </svg>
+      );
+      break;
+    }
+
+    case 'rect-obtuse-geif': {
+      content = (
+        <svg
+          viewBox="0 0 320 176"
+          width="310"
+          height="170"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Hình chữ nhật GHFJ có điểm E trên cạnh GH, điểm I trên cạnh GJ, nối các đoạn thẳng EI, EF và IF"
+        >
+          <rect
+            x="48"
+            y="30"
+            width="224"
+            height="118"
+            fill="#F8FAFC"
+            stroke="#0F172A"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+          {/* Segments EI, EF, IF */}
+          <line x1="48" y1="74" x2="198" y2="30" stroke="#0F172A" strokeWidth={2} />
+          <line x1="48" y1="74" x2="272" y2="148" stroke="#0F172A" strokeWidth={2} />
+          <line x1="198" y1="30" x2="272" y2="148" stroke="#0F172A" strokeWidth={2} />
+          {/* Vertices */}
+          <circle cx="48" cy="74" r="3" fill="#0F172A" />
+          <circle cx="198" cy="30" r="3" fill="#0F172A" />
+          <text x="42" y="24" textAnchor="end" className="text-[14px] italic font-bold fill-slate-900">G</text>
+          <text x="198" y="21" textAnchor="middle" className="text-[14px] italic font-bold fill-slate-900">I</text>
+          <text x="278" y="24" textAnchor="start" className="text-[14px] italic font-bold fill-slate-900">J</text>
+          <text x="36" y="79" textAnchor="end" className="text-[14px] italic font-bold fill-slate-900">E</text>
+          <text x="42" y="164" textAnchor="end" className="text-[14px] italic font-bold fill-slate-900">H</text>
+          <text x="278" y="164" textAnchor="start" className="text-[14px] italic font-bold fill-slate-900">F</text>
+        </svg>
+      );
+      break;
+    }
+
+    case 'paper-144-64': {
+      content = (
+        <svg
+          viewBox="0 0 380 120"
+          width="360"
+          height="114"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Tờ giấy hình chữ nhật gồm mảnh hình chữ nhật diện tích 144 cm² bên trái và mảnh hình vuông diện tích 64 cm² bên phải"
+        >
+          {/* Left rectangle: 144 cm² */}
+          <rect x="28" y="18" width="224" height="84" fill="#C6E0B4" stroke="#0F172A" strokeWidth={2} />
+          <text x="140" y="67" textAnchor="middle" className="text-[20px] font-bold fill-slate-900">
+            144 cm²
+          </text>
+          {/* Right square: 64 cm² */}
+          <rect x="252" y="18" width="84" height="84" fill="#DDD6FE" stroke="#0F172A" strokeWidth={2} />
+          <text x="294" y="67" textAnchor="middle" className="text-[20px] font-bold fill-slate-900">
+            64 cm²
+          </text>
+        </svg>
+      );
+      break;
+    }
+
+    case 'bee-even-paths': {
+      const renderFlower = (cx: number, cy: number, petalColor: string, centerColor: string, label: string) => (
+        <g key={label} transform={`translate(${cx}, ${cy})`}>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-11"
+              rx="4.8"
+              ry="7.5"
+              fill={petalColor}
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="6" fill={centerColor} />
+        </g>
+      );
+      content = (
+        <svg
+          viewBox="0 0 430 190"
+          width="415"
+          height="184"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Con ong đi theo các nhánh số: nhánh trên 13 407 552 tách ra 2 408 160 đến hoa vàng và 10 987 453 đến hoa cam; nhánh dưới 8 182 707 tách ra 4 813 470 đến hoa xanh và 666 224 đến hoa tím"
+        >
+          {/* Road paths */}
+          <path d="M 68 95 L 182 56 L 348 28" fill="none" stroke="#DCFCE7" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 182 56 L 348 80" fill="none" stroke="#DCFCE7" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 68 95 L 182 134 L 348 118" fill="none" stroke="#DCFCE7" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 182 134 L 348 166" fill="none" stroke="#DCFCE7" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" />
+
+          {/* Road borders */}
+          <path d="M 68 95 L 182 56 L 348 28" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+          <path d="M 182 56 L 348 80" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+          <path d="M 68 95 L 182 134 L 348 118" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+          <path d="M 182 134 L 348 166" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+
+          {/* Bee on the left */}
+          <g transform="translate(46, 95)">
+            <ellipse cx="-8" cy="-12" rx="10" ry="6" fill="#BAE6FD" stroke="#0284C7" strokeWidth={1.2} transform="rotate(-25 -8 -12)" />
+            <ellipse cx="6" cy="-12" rx="10" ry="6" fill="#BAE6FD" stroke="#0284C7" strokeWidth={1.2} transform="rotate(25 6 -12)" />
+            <ellipse cx="0" cy="2" rx="16" ry="11" fill="#FACC15" stroke="#1E293B" strokeWidth={1.6} />
+            <line x1="-6" y1="-8" x2="-6" y2="12" stroke="#1E293B" strokeWidth={3.5} />
+            <line x1="2" y1="-9" x2="2" y2="13" stroke="#1E293B" strokeWidth={3.5} />
+            <circle cx="10" cy="0" r="2.2" fill="#0F172A" />
+          </g>
+
+          {/* Path number labels */}
+          <text x="128" y="68" textAnchor="middle" transform="rotate(-17 128 68)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            13 407 552
+          </text>
+          <text x="128" y="128" textAnchor="middle" transform="rotate(18 128 128)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            8 182 707
+          </text>
+          <text x="266" y="42" textAnchor="middle" transform="rotate(-9 266 42)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            2 408 160
+          </text>
+          <text x="266" y="75" textAnchor="middle" transform="rotate(8 266 75)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            10 987 453
+          </text>
+          <text x="266" y="128" textAnchor="middle" transform="rotate(-6 266 128)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            4 813 470
+          </text>
+          <text x="266" y="159" textAnchor="middle" transform="rotate(11 266 159)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            666 224
+          </text>
+
+          {/* 4 colored flowers */}
+          {renderFlower(374, 28, '#FACC15', '#D97706', 'yellow')}
+          {renderFlower(374, 78, '#F97316', '#9A3412', 'orange')}
+          {renderFlower(374, 122, '#3B82F6', '#FDE047', 'blue')}
+          {renderFlower(374, 166, '#A855F7', '#FDE047', 'purple')}
+        </svg>
+      );
+      break;
+    }
+
+    case 'cubes-right-view-7': {
+      // Oblique cabinet projection cubes: 4 rows front (d=0) to back (d=3) with right-side heights 1, 2, 1, 3 -> 7 squares
+      const s = 30;
+      const dx = 14;
+      const dy = 11;
+      const baseX = 56;
+      const baseY = 142;
+
+      const cubes: Array<[number, number, number]> = [
+        // Back row d=3 (height 3 at c=2)
+        [2, 3, 0],
+        [2, 3, 1],
+        [2, 3, 2],
+        // Row d=2 (height 1)
+        [0, 2, 0],
+        [1, 2, 0],
+        [2, 2, 0],
+        // Row d=1 (height 2 at c=0, height 1 at c=1,2)
+        [0, 1, 0],
+        [0, 1, 1],
+        [1, 1, 0],
+        [2, 1, 0],
+        // Front row d=0 (height 1 at c=0)
+        [0, 0, 0],
+      ];
+
+      // Painter's sort: back to front (d desc), left to right (c asc), bottom to top (z asc)
+      const sorted = [...cubes].sort((a, b) => b[1] - a[1] || a[0] - b[0] || a[2] - b[2]);
+
+      content = (
+        <svg
+          viewBox="0 0 330 190"
+          width="320"
+          height="184"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Các khối lập phương màu xanh lá xếp chồng lên nhau với mũi tên nhìn từ phía bên phải"
+        >
+          {sorted.map(([c, d, z], idx) => {
+            const x = baseX + c * s + d * dx;
+            const y = baseY - z * s - d * dy;
+            return (
+              <g key={idx} stroke="#0F172A" strokeWidth={1.4} strokeLinejoin="round">
+                {/* Front face */}
+                <rect x={x} y={y} width={s} height={s} fill="#C5E0B4" />
+                {/* Top face */}
+                <polygon
+                  points={`${x},${y} ${x + dx},${y - dy} ${x + s + dx},${y - dy} ${x + s},${y}`}
+                  fill="#DCFCE7"
+                />
+                {/* Right face */}
+                <polygon
+                  points={`${x + s},${y} ${x + s + dx},${y - dy} ${x + s + dx},${y + s - dy} ${x + s},${y + s}`}
+                  fill="#86EFAC"
+                />
+              </g>
+            );
+          })}
+
+          {/* Viewing arrow from the right */}
+          <g transform="translate(238, 92)">
+            <polygon
+              points="0,14 18,0 18,8 46,8 46,20 18,20 18,28"
+              fill="#CBD5E1"
+              stroke="#1E293B"
+              strokeWidth={1.8}
+              strokeLinejoin="round"
+            />
+          </g>
+        </svg>
+      );
+      break;
+    }
+
+    case 'squares-lan-van-8': {
+      const sz = 24;
+      content = (
+        <svg
+          viewBox="0 0 390 104"
+          width="380"
+          height="100"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Hình Lan xếp gồm 1 hàng 8 ô vuông nhỏ, hình Vân xếp gồm 2 hàng mỗi hàng 4 ô vuông nhỏ"
+        >
+          {/* Lan: 1 x 8 */}
+          <g transform="translate(18, 28)">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <rect
+                key={i}
+                x={i * sz}
+                y={0}
+                width={sz}
+                height={sz}
+                fill="#E2F0D9"
+                stroke="#0F172A"
+                strokeWidth={1.6}
+              />
+            ))}
+            <text x={4 * sz} y={sz + 24} textAnchor="middle" className="text-[14px] font-bold fill-slate-900">
+              Lan
+            </text>
+          </g>
+
+          {/* Vân: 2 x 4 */}
+          <g transform="translate(260, 16)">
+            {[0, 1].map((r) =>
+              [0, 1, 2, 3].map((c) => (
+                <rect
+                  key={`${r}-${c}`}
+                  x={c * sz}
+                  y={r * sz}
+                  width={sz}
+                  height={sz}
+                  fill="#E2F0D9"
+                  stroke="#0F172A"
+                  strokeWidth={1.6}
+                />
+              ))
+            )}
+            <text x={2 * sz} y={2 * sz + 22} textAnchor="middle" className="text-[14px] font-bold fill-slate-900">
+              Vân
+            </text>
+          </g>
+        </svg>
+      );
+      break;
+    }
+
+    case 'square-diamond-eq': {
+      const greenSq = (x: number, y: number, key: string) => (
+        <rect key={key} x={x} y={y} width={22} height={22} rx={2} fill="#3F7E3D" />
+      );
+      const blueDia = (cx: number, cy: number, key: string) => (
+        <polygon
+          key={key}
+          points={`${cx},${cy - 13} ${cx + 12},${cy} ${cx},${cy + 13} ${cx - 12},${cy}`}
+          fill="#5B89C7"
+        />
+      );
+      content = (
+        <svg
+          viewBox="0 0 380 140"
+          width="360"
+          height="134"
+          className={SVG_BASE}
+          role="img"
+          aria-label="2 hình vuông xanh cộng 1 hình thoi xanh dương bằng 20; 3 hình vuông xanh cộng 2 hình thoi xanh dương bằng 34; hỏi 1 hình thoi xanh dương bằng bao nhiêu"
+        >
+          {/* Row 1: ■ + ■ + ◆ = 20 */}
+          {greenSq(34, 14, 'r1s1')}
+          <text x="69" y="32" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">+</text>
+          {greenSq(82, 14, 'r1s2')}
+          <text x="117" y="32" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">+</text>
+          {blueDia(142, 25, 'r1d1')}
+          <text x="172" y="32" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">=</text>
+          <text x="206" y="32" textAnchor="middle" className="text-[20px] font-bold fill-slate-800 font-mono">20</text>
+
+          {/* Row 2: ■ + ■ + ■ + ◆ + ◆ = 34 */}
+          {greenSq(34, 54, 'r2s1')}
+          <text x="69" y="72" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">+</text>
+          {greenSq(82, 54, 'r2s2')}
+          <text x="117" y="72" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">+</text>
+          {greenSq(130, 54, 'r2s3')}
+          <text x="165" y="72" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">+</text>
+          {blueDia(190, 65, 'r2d1')}
+          <text x="216" y="72" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">+</text>
+          {blueDia(242, 65, 'r2d2')}
+          <text x="272" y="72" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">=</text>
+          <text x="306" y="72" textAnchor="middle" className="text-[20px] font-bold fill-slate-800 font-mono">34</text>
+
+          {/* Divider */}
+          <line x1="28" y1="90" x2="346" y2="90" stroke="#94A3B8" strokeWidth={1.6} />
+
+          {/* Row 3: ◆ = ? */}
+          {blueDia(152, 114, 'r3d1')}
+          <text x="182" y="121" textAnchor="middle" className="text-[20px] font-bold fill-slate-700">=</text>
+          <text x="208" y="121" textAnchor="middle" className="text-[22px] font-extrabold fill-blue-700">?</text>
+        </svg>
+      );
+      break;
+    }
+
+    case 'mango-basket': {
+      content = (
+        <svg
+          viewBox="0 0 260 144"
+          width="245"
+          height="136"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Một chiếc giỏ mây chỉ đựng các quả xoài màu vàng"
+        >
+          {/* Back rim of basket */}
+          <ellipse cx="130" cy="76" rx="82" ry="18" fill="#B45309" stroke="#78350F" strokeWidth={2} />
+          {/* 5 Yellow mangoes */}
+          <g stroke="#92400E" strokeWidth={1.6}>
+            {/* Mango 1 (back left) */}
+            <path d="M 76 76 C 72 44, 96 26, 108 42 C 118 54, 110 78, 92 84 Z" fill="#FDE047" />
+            {/* Mango 2 (back right) */}
+            <path d="M 134 74 C 132 42, 160 22, 174 40 C 184 54, 172 78, 152 84 Z" fill="#FACC15" />
+            <line x1="158" y1="28" x2="152" y2="16" stroke="#78350F" strokeWidth={2.5} strokeLinecap="round" />
+            {/* Mango 3 (front left) */}
+            <path d="M 60 80 C 56 54, 82 40, 102 58 C 116 70, 108 90, 82 90 Z" fill="#FACC15" />
+            {/* Mango 4 (front center) */}
+            <path d="M 100 84 C 96 54, 122 38, 142 54 C 156 66, 146 90, 120 92 Z" fill="#FDE047" />
+            {/* Mango 5 (front right) */}
+            <path d="M 136 86 C 142 62, 174 44, 196 58 C 206 68, 194 90, 162 92 Z" fill="#EAB308" />
+          </g>
+          {/* Basket body */}
+          <path
+            d="M 48 76 L 62 124 Q 130 140 198 124 L 212 76 Q 130 96 48 76 Z"
+            fill="#D97706"
+            stroke="#78350F"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+          {/* Woven texture lines */}
+          <path d="M 55 96 Q 130 114 205 96" fill="none" stroke="#92400E" strokeWidth={1.4} />
+          <path d="M 59 112 Q 130 128 201 112" fill="none" stroke="#92400E" strokeWidth={1.4} />
+          {[80, 105, 130, 155, 180].map((vx) => (
+            <line key={vx} x1={vx} y1="84" x2={vx} y2="128" stroke="#92400E" strokeWidth={1.2} />
+          ))}
+        </svg>
+      );
+      break;
+    }
+
+    case 'toy-ball-car-price': {
+      content = (
+        <svg
+          viewBox="0 0 340 132"
+          width="325"
+          height="126"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Quả bóng giá 18 000 đồng và chiếc ô tô đồ chơi giá 25 000 đồng"
+        >
+          {/* Beach ball */}
+          <g transform="translate(88, 48)">
+            <circle cx="0" cy="0" r="34" fill="#FACC15" stroke="#1E293B" strokeWidth={2} />
+            <path d="M 0 -34 A 34 34 0 0 1 34 0 L 0 0 Z" fill="#3B82F6" stroke="#1E293B" strokeWidth={1.4} />
+            <path d="M -34 0 A 34 34 0 0 1 0 -34 L 0 0 Z" fill="#EF4444" stroke="#1E293B" strokeWidth={1.4} />
+            <path d="M 0 0 L 34 0 A 34 34 0 0 1 0 34 Z" fill="#22C55E" stroke="#1E293B" strokeWidth={1.4} />
+            <circle cx="0" cy="0" r="6" fill="#FFFFFF" stroke="#1E293B" strokeWidth={1.5} />
+          </g>
+          <rect x="28" y="92" width="120" height="28" rx="6" fill="#FEF3C7" stroke="#D97706" strokeWidth={1.6} />
+          <text x="88" y="111" textAnchor="middle" className="text-[14px] font-bold fill-slate-900">
+            18 000 đồng
+          </text>
+
+          {/* Red toy car */}
+          <g transform="translate(242, 54)">
+            {/* Car roof */}
+            <path d="M -30 -2 L -18 -26 L 18 -26 L 34 -2 Z" fill="#DC2626" stroke="#1E293B" strokeWidth={2} strokeLinejoin="round" />
+            {/* Windows */}
+            <polygon points="-22,-4 -13,-21 -2,-21 -2,-4" fill="#BAE6FD" stroke="#1E293B" strokeWidth={1.3} />
+            <polygon points="3,-4 3,-21 15,-21 25,-4" fill="#BAE6FD" stroke="#1E293B" strokeWidth={1.3} />
+            {/* Car body */}
+            <rect x="-46" y="-2" width="92" height="24" rx="8" fill="#EF4444" stroke="#1E293B" strokeWidth={2} />
+            {/* Headlight */}
+            <circle cx="-41" cy="8" r="4" fill="#FDE047" stroke="#1E293B" strokeWidth={1.2} />
+            {/* Wheels */}
+            <circle cx="-24" cy="22" r="11" fill="#1E293B" />
+            <circle cx="-24" cy="22" r="5" fill="#FACC15" />
+            <circle cx="24" cy="22" r="11" fill="#1E293B" />
+            <circle cx="24" cy="22" r="5" fill="#FACC15" />
+          </g>
+          <rect x="182" y="92" width="120" height="28" rx="6" fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.6} />
+          <text x="242" y="111" textAnchor="middle" className="text-[14px] font-bold fill-slate-900">
+            25 000 đồng
           </text>
         </svg>
       );

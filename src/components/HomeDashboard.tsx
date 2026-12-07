@@ -221,7 +221,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"
               >
                 {focusedExamId && view === 'exams'
-                  ? visibleExams[0]?.title ?? 'Chi tiết bộ đề'
+                  ? (visibleExams[0]?.title || visibleExams[0]?.code || 'Chi tiết bộ đề').replace(
+                      /^Đề luyện thi số (\d+)\s*—.*$/,
+                      'Đề số $1'
+                    )
                   : `Tuyển tập ${examSets.length} Bộ Đề Ôn Luyện Violympic Toán 4`}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
@@ -253,18 +256,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   className="bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-colors"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-blue-700">
-                          {exam.code} · {exam.round}
-                        </p>
-                        <h3 className="mt-1 text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                          {exam.title.replace(/^Đề luyện thi số \d+ — /, '')}
-                        </h3>
-                      </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                        {(exam.title || exam.code).replace(/^Đề luyện thi số (\d+)\s*—.*$/, 'Đề số $1')}
+                      </h3>
 
                       <div
-                        className="flex items-center gap-0.5 shrink-0 pt-0.5"
+                        className="flex items-center gap-0.5 shrink-0"
                         aria-label={`Đạt ${best?.stars ?? 0} trên 3 sao`}
                       >
                         {[0, 1, 2].map((i) => (
@@ -280,12 +278,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       </div>
                     </div>
 
-                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                      {exam.description}
-                    </p>
-
                     {/* Clean unboxed metadata */}
-                    <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
                       <span>{examQuestions.length} câu hỏi</span>
                       <span aria-hidden="true">·</span>
                       <span>{exam.durationMinutes} phút</span>

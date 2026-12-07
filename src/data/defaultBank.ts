@@ -4,6 +4,7 @@ import { EXAMS_PART_2 } from './examsPart2';
 import { EXAMS_TAP1_QUESTIONS, TAP1_EXAM_SETS } from './examsTap1';
 import { EXAMS_HAY_PART1, HAY_EXAM_SETS_PART1 } from './examsHayPart1';
 import { EXAMS_HAY_PART2, HAY_EXAM_SETS_PART2 } from './examsHayPart2';
+import { EXAMS_VONG_TRUONG_2MADE, VONG_TRUONG_2MADE_SETS } from './examsVongTruong2MaDe';
 
 export const TOPICS: TopicMeta[] = [
   {
@@ -68,86 +69,87 @@ export const DEFAULT_EXAM_SETS: ExamSet[] = [
   {
     id: 'de-1',
     code: 'Đề số 1',
-    title: 'Đề luyện thi số 1 — Nền tảng Tổng – Hiệu & Hình học',
+    title: 'Đề số 1',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description: 'Tổng ôn biểu thức chứa chữ, đổi đơn vị đo khối lượng – diện tích, hình vuông khuyết góc và bài toán tuổi.',
+    description: '',
   },
   {
     id: 'de-2',
     code: 'Đề số 2',
-    title: 'Đề luyện thi số 2 — Dãy hình quy luật & Số trang',
+    title: 'Đề số 2',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description: 'Chinh phục bài toán đánh số trang, chữ số 0, dãy khối hình chữ T ngược và chu vi – diện tích hình khuyết.',
+    description: '',
   },
   {
     id: 'de-3',
     code: 'Đề số 3',
-    title: 'Đề luyện thi số 3 — Đếm góc, Thế kỉ & Xác suất',
+    title: 'Đề số 3',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description: 'Luyện kỹ năng nhận diện góc nhọn – góc tù, tính thế kỉ, chu vi hình chữ L và bài toán tổng – hiệu nâng cao.',
+    description: '',
   },
   {
     id: 'de-4',
     code: 'Đề số 4',
-    title: 'Đề luyện thi số 4 — Trực quan, Đồng hồ & Khối 3D',
+    title: 'Đề số 4',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description: 'Kết hợp bài toán đọc đồng hồ, bảng số liệu, ghép hình màu 3×3 và đếm khối lập phương xếp tầng.',
+    description: '',
   },
   {
     id: 'de-5',
     code: 'Đề số 5',
-    title: 'Đề luyện thi số 5 — Làm tròn số & Đếm tam giác',
+    title: 'Đề số 5',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description: 'Sơ đồ làm tròn hàng triệu – chục triệu, cấu tạo số, đếm 12 tam giác và dãy hình sao – tam giác đều.',
+    description: '',
   },
   {
     id: 'de-6',
     code: 'Đề số 6',
-    title: 'Đề luyện thi số 6 — Dãy số cách đều & Biểu thức',
+    title: 'Đề số 6',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description: 'Tăng tốc tính giá trị biểu thức, tìm số hạng thứ n của dãy cách đều và ghép hình chữ nhật – viên gạch.',
+    description: '',
   },
   {
     id: 'de-7',
     code: 'Đề số 7',
-    title: 'Đề luyện thi số 7 — Thực tế, Cân thăng bằng & Mảnh ghép',
+    title: 'Đề số 7',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description: 'Giải toán cân thăng bằng, mua sắm siêu thị, mảnh ghép 9 chữ số, phân số cơ bản và điền 2 ô trống.',
+    description: '',
   },
   {
     id: 'de-8',
     code: 'Đề số 8',
-    title: 'Đề luyện thi số 8 — Tổng hợp toàn diện (40 câu)',
+    title: 'Đề số 8',
     round: 'Vòng 7 — Cấp Trường',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 40,
-    description: 'Bộ đề mở rộng đầy đủ 40 câu theo tài liệu gốc: đường thẳng vuông góc – song song, sơ đồ Ven, dãy Fibonacci.',
+    description: '',
   },
   ...TAP1_EXAM_SETS,
   ...HAY_EXAM_SETS_PART1,
   ...HAY_EXAM_SETS_PART2,
+  ...VONG_TRUONG_2MADE_SETS,
 ];
 
 export const DEFAULT_QUESTIONS: Question[] = [
@@ -156,9 +158,10 @@ export const DEFAULT_QUESTIONS: Question[] = [
   ...EXAMS_TAP1_QUESTIONS,
   ...EXAMS_HAY_PART1,
   ...EXAMS_HAY_PART2,
+  ...EXAMS_VONG_TRUONG_2MADE,
 ];
 
-const STORAGE_BANK_KEY = 'violympic_t4_bank_v4';
+const STORAGE_BANK_KEY = 'violympic_t4_bank_v5';
 const STORAGE_PROGRESS_KEY = 'violympic_t4_progress_v1';
 
 export interface StoredBank {

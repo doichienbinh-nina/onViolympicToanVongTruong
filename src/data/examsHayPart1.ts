@@ -4,46 +4,42 @@ export const HAY_EXAM_SETS_PART1: ExamSet[] = [
   {
     id: 'hay-bo-1',
     code: 'Đề số 13',
-    title: 'Đề luyện thi số 13 — Trồng cây, Số trang & Phân số (Đề 1, Đề 2 & Cụm 03)',
+    title: 'Đề số 13',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '31 câu chọn lọc từ Đề 1, Đề 2 và Cụm 03: trồng cây khép kín, đánh số trang sách, đổi đơn vị đo, phân số, chia hết cho 2–5–9 và trung bình cộng.',
+    description: '',
   },
   {
     id: 'hay-bo-2',
     code: 'Đề số 14',
-    title: 'Đề luyện thi số 14 — Tính nhanh, Chia hết & Hình bình hành (Cụm 04 – Cụm 06)',
+    title: 'Đề số 14',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '27 câu từ Cụm 04 đến Cụm 06: tính nhanh phân phối, dãy số cách đều, lập số, dấu hiệu chia hết, trồng cây hai bên đường và diện tích hình bình hành.',
+    description: '',
   },
   {
     id: 'hay-bo-3',
     code: 'Đề số 15',
-    title: 'Đề luyện thi số 15 — Phân số, Mở rộng hình & Đồng hồ (Cụm 07 – Cụm 09)',
+    title: 'Đề số 15',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '29 câu từ Cụm 07 đến Cụm 09: cấu tạo số, phép tính phân số, trung bình cộng, mở rộng hình chữ nhật, bài toán tuổi và kim đồng hồ gặp nhau.',
+    description: '',
   },
   {
     id: 'hay-bo-4',
     code: 'Đề số 16',
-    title: 'Đề luyện thi số 16 — Hai vòi nước, Chuyển bi & Phân số (Cụm 10 – Cụm 12)',
+    title: 'Đề số 16',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '27 câu từ Cụm 10 đến Cụm 12: bài toán hai vòi nước, chuyển bi, thêm bớt chữ số, chu vi – diện tích hình chữ nhật và biến đổi tử mẫu phân số.',
+    description: '',
   },
 ];
 

@@ -302,7 +302,7 @@ export async function loadCloudQuestionBank(): Promise<StoredBank | null> {
 
   const examSets = examSnap.docs
     .map((d) => fromFirestoreExamSet(d.data()))
-    .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+    .sort((a, b) => a.code.localeCompare(b.code, 'vi', { numeric: true }));
 
   const questions = qSnap.docs
     .map((d) => fromFirestoreQuestion(d.data()))

@@ -52,6 +52,14 @@ export type DiagramKind =
   | 'rhombus-perp-diags'
   | 'sacks-total-kg'
   | 'rect-parallelogram-mbnd'
+  | 'rect-obtuse-geif'
+  | 'paper-144-64'
+  | 'bee-even-paths'
+  | 'cubes-right-view-7'
+  | 'squares-lan-van-8'
+  | 'square-diamond-eq'
+  | 'mango-basket'
+  | 'toy-ball-car-price'
   | 'custom-svg';
 
 export interface TableDiagramData {

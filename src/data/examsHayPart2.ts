@@ -4,46 +4,42 @@ export const HAY_EXAM_SETS_PART2: ExamSet[] = [
   {
     id: 'hay-bo-5',
     code: 'Đề số 17',
-    title: 'Đề luyện thi số 17 — Rút về đơn vị, Phân số & Mở rộng đất (Cụm 13 – Cụm 15)',
+    title: 'Đề số 17',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '27 câu từ Cụm 13 đến Cụm 15: rút về đơn vị, phân số bằng nhau, mở rộng mảnh đất hình chữ nhật, phép chia có dư lớn nhất và giải toán gấp số hạng.',
+    description: '',
   },
   {
     id: 'hay-bo-6',
     code: 'Đề số 18',
-    title: 'Đề luyện thi số 18 — So sánh phân số, Chia hết & Bài toán tuổi (Cụm 16 – Cụm 18)',
+    title: 'Đề số 18',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '30 câu từ Cụm 16 đến Cụm 18: so sánh phân số, tìm phân số ở giữa, dấu hiệu chia hết cho 2–3–5–9, tính tuổi theo tỉ số và diện tích khu đất mở rộng.',
+    description: '',
   },
   {
     id: 'hay-bo-7',
     code: 'Đề số 19',
-    title: 'Đề luyện thi số 19 — Trung bình cộng nâng cao & Đóng cọc rào (Cụm 19 – Cụm 22)',
+    title: 'Đề số 19',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 35,
-    description:
-      '38 câu từ Cụm 19 đến Cụm 22: toán trung bình cộng nâng cao, chuyển gạo – mì chính giữa hai thùng, đóng cọc rào vườn vuông và diện tích hình bình hành.',
+    description: '',
   },
   {
     id: 'hay-bo-8',
     code: 'Đề số 20',
-    title: 'Đề luyện thi số 20 — Tính nhanh, Rút gọn phân số & Năng suất (Cụm 23 – Cụm 26)',
+    title: 'Đề số 20',
     round: 'Tuyển tập 20 Đề Hay',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 35,
-    description:
-      '33 câu từ Cụm 23 đến Cụm 26: tính nhanh kết hợp, rút gọn và cộng phân số, tăng thừa số, trung bình năng suất sản xuất và chu vi – diện tích hình chữ nhật.',
+    description: '',
   },
 ];
 

@@ -4,46 +4,42 @@ export const TAP1_EXAM_SETS: ExamSet[] = [
   {
     id: 'tap1-bo-1',
     code: 'Đề số 9',
-    title: 'Đề luyện thi số 9 — Lập số, Cấu tạo số & Đếm chữ số (Tập 1: ViO4.01 – 20)',
+    title: 'Đề số 9',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '25 câu chọn lọc từ bài ViO4.01 đến ViO4.20 (tách đủ 6 ý bài 08): cấu tạo số, lập số tự nhiên, đếm số chẵn lẻ, đếm chữ số và mở đầu trung bình cộng.',
+    description: '',
   },
   {
     id: 'tap1-bo-2',
     code: 'Đề số 10',
-    title: 'Đề luyện thi số 10 — Trung bình cộng & Tổng – Hiệu (Tập 1: ViO4.21 – 45)',
+    title: 'Đề số 10',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '25 câu từ bài ViO4.21 đến ViO4.45: chuyên sâu bài toán trung bình cộng chuyển động, điểm số, số trang sách, tuổi và tìm hai số.',
+    description: '',
   },
   {
     id: 'tap1-bo-3',
     code: 'Đề số 11',
-    title: 'Đề luyện thi số 11 — Trung bình cộng nâng cao & Dãy số (Tập 1: ViO4.46 – 70)',
+    title: 'Đề số 11',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '25 câu từ bài ViO4.46 đến ViO4.70: bài toán ít hơn/nhiều hơn trung bình cộng, đổi đơn vị đo, chia hết cho 3 và 5, dãy chữ HOCTOAN và phép nhân.',
+    description: '',
   },
   {
     id: 'tap1-bo-4',
     code: 'Đề số 12',
-    title: 'Đề luyện thi số 12 — Tổng hợp nâng cao (Tập 1: ViO4.71 – 95)',
+    title: 'Đề số 12',
     round: 'Tuyển tập 95 bài · Tập 1',
     grade: 'Lớp 4',
     year: '2026 – 2027',
     durationMinutes: 30,
-    description:
-      '25 câu từ bài ViO4.71 đến ViO4.95: tìm hai số chẵn/lẻ biết khoảng giữa, tổng dãy liên tiếp, viết nhầm phép cộng, lập số nhỏ nhất và đếm chữ số 1.',
+    description: '',
   },
 ];
 
