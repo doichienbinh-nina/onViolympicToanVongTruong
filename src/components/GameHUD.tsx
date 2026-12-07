@@ -2,14 +2,13 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
   HardDrive,
   Home,
   Loader2,
   Shield,
   Sparkles,
   User,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { getProfileDisplayLabel, useGameConfig, useGameProfile, useLevel, useXP } from '../game';
 import { AvatarPortrait, EnergyCrystalSvg } from './GameAssets';
@@ -21,6 +20,7 @@ interface GameHUDProps {
   reducedMotion?: boolean;
   suppressXpEffects?: boolean;
   onOpenProfile?: () => void;
+  onOpenPassport?: () => void;
   onGoHome?: () => void;
   onToggleMute?: () => void;
   className?: string;
@@ -33,12 +33,11 @@ function formatPercentVi(pct: number): string {
 export const GameHUD: React.FC<GameHUDProps> = ({
   variant = 'full',
   showHomeButton = false,
-  muted = false,
   reducedMotion = false,
   suppressXpEffects = false,
   onOpenProfile,
+  onOpenPassport,
   onGoHome,
-  onToggleMute,
   className = '',
 }) => {
   const config = useGameConfig();
@@ -155,13 +154,15 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             >
               <div
                 className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FFC83D] to-[#FFF0A6] transition-all duration-500"
-                style={{ width: `${Math.max(4, xpInfo.progressPercent)}%` }}
+                style={{
+                  width: `${xpInfo.progressPercent > 0 ? Math.max(3, xpInfo.progressPercent) : 0}%`,
+                }}
               />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {!levelInfo.isMaxLevel && (
             <span className="hidden md:inline text-[11px] font-mono text-slate-300 tabular-nums whitespace-nowrap">
               Còn {xpInfo.xpNeededForNext.toLocaleString('vi-VN')} XP
@@ -174,6 +175,26 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             {saveIndicator.icon}
             <span className="hidden lg:inline">{saveIndicator.text}</span>
           </span>
+          {showHomeButton && onGoHome && (
+            <button
+              type="button"
+              onClick={onGoHome}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5 text-[#20D9F5]" />
+              <span className="hidden sm:inline">Thế giới</span>
+            </button>
+          )}
+          {onOpenProfile && (
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#2563EB]/45 hover:bg-[#2563EB]/70 border border-[#20D9F5]/30 text-[11px] font-bold text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <User className="w-3.5 h-3.5 text-[#FFC83D]" />
+              <span>Hồ sơ</span>
+            </button>
+          )}
         </div>
       </div>
     );
@@ -286,7 +307,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           >
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#D97706] via-[#FFC83D] to-[#FFF3B0] transition-all duration-500 shadow-[0_0_10px_rgba(255,200,61,0.5)]"
-              style={{ width: `${Math.max(4, xpInfo.progressPercent)}%` }}
+              style={{
+                width: `${xpInfo.progressPercent > 0 ? Math.max(3, xpInfo.progressPercent) : 0}%`,
+              }}
             />
           </div>
 
@@ -302,7 +325,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </div>
         </div>
 
-        {/* Right: RPG Action Controls (Profile, Home if applicable, Sound) */}
+        {/* Right: RPG Action Controls (Profile, Passport, Home if applicable) */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {showHomeButton && onGoHome && (
             <button
@@ -326,19 +349,15 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             </button>
           )}
 
-          {onToggleMute && (
+          {onOpenPassport && (
             <button
               type="button"
-              onClick={onToggleMute}
-              aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-              title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors cursor-pointer"
+              onClick={onOpenPassport}
+              title="Sao lưu & khôi phục Hộ chiếu Chiến binh"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition-colors whitespace-nowrap cursor-pointer"
             >
-              {muted ? (
-                <VolumeX className="w-4 h-4 text-slate-300" />
-              ) : (
-                <Volume2 className="w-4 h-4 text-[#20D9F5]" />
-              )}
+              <Download className="w-3.5 h-3.5 text-[#FFC83D]" />
+              <span>Hộ chiếu</span>
             </button>
           )}
         </div>

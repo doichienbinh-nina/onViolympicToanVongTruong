@@ -223,7 +223,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       return examSets.filter((e) => e.id === focusedExamId);
     }
     if (view !== 'exams') {
-      return examSets.slice(0, 4);
+      return [];
     }
     return examSets.filter((exam) => {
       const best = progress.bestByExam[exam.id];
@@ -255,7 +255,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const climbSaved = savedSessions[buildSessionKey('climb-challenge', 'climb')];
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-10">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-8 space-y-9">
       {/* =====================================================================
           VIEW 1: HOME — ĐẠI BẢN DOANH CHIẾN BINH TOÁN HỌC (WORLD MAP HUB)
          ===================================================================== */}
@@ -343,7 +343,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <div className="lg:col-span-4 bg-[#101C3D] border-t lg:border-t-0 lg:border-l border-white/15 p-6 sm:p-7 flex flex-col justify-between gap-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#FFC83D]">Hồ sơ Chiến binh</span>
+                    <span className="text-xs font-bold text-[#FFC83D]">Thành tích Sao Violympic</span>
                     <button
                       type="button"
                       onClick={() => onNavigate('hall')}
@@ -796,52 +796,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
           </section>
 
-          {/* Featured Quest Gates Preview */}
-          <section aria-labelledby="quick-exams-heading" className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2
-                  id="quick-exams-heading"
-                  className="font-game-display text-section-fluid font-extrabold text-[#101C3D]"
-                >
-                  Cổng thử thách mở nhanh
-                </h2>
-                <p className="mt-0.5 text-sm text-slate-600">
-                  Vào ngay các bộ đề đầu tiên hoặc mở toàn bộ Hành trình {examSets.length} bộ đề.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onViewAllExams}
-                className="btn-game btn-game-royal inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap cursor-pointer"
-              >
-                <span>Xem cả {examSets.length} bộ đề</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {visibleExams.map((exam) => {
-                const examQuestions = questions.filter((q) => q.examId === exam.id);
-                const diagramCount = examQuestions.filter((q) => Boolean(q.diagram)).length;
-                const best = progress.bestByExam[exam.id];
-
-                return (
-                  <ExamQuestCard
-                    key={exam.id}
-                    exam={exam}
-                    questionCount={examQuestions.length}
-                    diagramCount={diagramCount}
-                    best={best}
-                    savedPractice={savedSessions[buildSessionKey(exam.id, 'practice')]}
-                    savedExam={savedSessions[buildSessionKey(exam.id, 'exam')]}
-                    onStartExam={onStartExam}
-                    onResumeSession={onResumeSession}
-                  />
-                );
-              })}
-            </div>
-          </section>
         </>
       )}
 

@@ -1140,14 +1140,14 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 space-y-4">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 space-y-4">
               <GameHUD
+                variant={route === 'home' ? 'full' : 'compact'}
                 showHomeButton={route !== 'home'}
-                muted={muted}
                 reducedMotion={reducedMotion}
                 onOpenProfile={() => handleOpenProfileHub('profile')}
+                onOpenPassport={() => handleOpenProfileHub('passport')}
                 onGoHome={() => handleNavigate('home')}
-                onToggleMute={handleToggleMute}
               />
               {route === 'home' && (
                 <WarriorWelcomeBanner

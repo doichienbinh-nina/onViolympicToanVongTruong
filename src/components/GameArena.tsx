@@ -1007,7 +1007,7 @@ export const GameArena: React.FC<GameArenaProps> = ({
   const encourageText = ENCOURAGE_MESSAGES[currentIndex % ENCOURAGE_MESSAGES.length];
 
   return (
-    <div className="max-w-[1320px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+    <div className="max-w-[1320px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3 sm:space-y-4">
       <GameHUD variant="compact" suppressXpEffects={mode === 'exam'} />
       {/* Arena Game HUD Bar — Distinct Legendary Arena feel for Exam Mode */}
       <div className="relative rounded-3xl overflow-hidden bg-[#101C3D] text-white shadow-lg border border-[#20D9F5]/20">

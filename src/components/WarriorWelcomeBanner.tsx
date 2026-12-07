@@ -4,16 +4,11 @@ import {
   Check,
   Download,
   ShieldAlert,
-  Sparkles,
-  Users,
   X,
 } from 'lucide-react';
 import {
   AVATAR_CATALOG,
   AvatarId,
-  getProfileDisplayLabel,
-  levelService,
-  OUTFIT_CATALOG,
   StorageStatusInfo,
   WarriorProfileData,
 } from '../game';
@@ -25,27 +20,13 @@ interface WarriorWelcomeBannerProps {
   showBackupReminder: boolean;
   backupReminderReason: string;
   storageStatus: StorageStatusInfo;
-  hasResumeSession: boolean;
+  hasResumeSession?: boolean;
   onSelectIntroAvatar: (avatarId: AvatarId, nickname: string) => void;
   onDismissIntro: () => void;
-  onOpenProfileHub: (tab?: 'profile' | 'quests' | 'switcher' | 'passport') => void;
+  onOpenProfileHub?: (tab?: 'profile' | 'quests' | 'switcher' | 'passport') => void;
   onQuickBackupPassport: () => void;
   onDismissBackupReminder: () => void;
-  onContinueJourney: () => void;
-}
-
-function formatShortTime(iso: string | null): string {
-  if (!iso) return 'Chưa sao lưu';
-  try {
-    return new Date(iso).toLocaleString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return '—';
-  }
+  onContinueJourney?: () => void;
 }
 
 export const WarriorWelcomeBanner: React.FC<WarriorWelcomeBannerProps> = ({
@@ -54,43 +35,27 @@ export const WarriorWelcomeBanner: React.FC<WarriorWelcomeBannerProps> = ({
   showBackupReminder,
   backupReminderReason,
   storageStatus,
-  hasResumeSession,
   onSelectIntroAvatar,
   onDismissIntro,
-  onOpenProfileHub,
   onQuickBackupPassport,
   onDismissBackupReminder,
-  onContinueJourney,
 }) => {
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarId>(profile.avatarId);
   const [nicknameInput, setNicknameInput] = useState(profile.nickname);
 
-  const levelInfo = levelService.getLevelProgress(profile.xp);
-  const outfit =
-    OUTFIT_CATALOG.find((o) => o.id === profile.equippedOutfitId) ?? OUTFIT_CATALOG[0];
-  const displayName = getProfileDisplayLabel(profile);
+  const showStorageAlert =
+    (storageStatus.saveState === 'error' || storageStatus.saveState === 'unavailable') &&
+    Boolean(storageStatus.errorMessage);
+  const showReminderCard = showBackupReminder && !isFirstVisit;
 
-  const saveStatusText =
-    storageStatus.saveState === 'saving'
-      ? 'Đang lưu tiến độ...'
-      : storageStatus.saveState === 'error'
-        ? 'Lưu dữ liệu thất bại'
-        : storageStatus.saveState === 'unavailable'
-          ? 'Bộ nhớ cục bộ không khả dụng'
-          : 'Đã lưu trên thiết bị';
-
-  const saveStatusColor =
-    storageStatus.saveState === 'error' || storageStatus.saveState === 'unavailable'
-      ? 'text-rose-700'
-      : storageStatus.saveState === 'saving'
-        ? 'text-amber-700'
-        : 'text-emerald-700';
+  if (!showStorageAlert && !isFirstVisit && !showReminderCard) {
+    return null;
+  }
 
   return (
     <div className="space-y-4">
       {/* Storage Error / Unavailable Alert (Honest reporting — never pretends data is saved) */}
-      {(storageStatus.saveState === 'error' || storageStatus.saveState === 'unavailable') &&
-        storageStatus.errorMessage && (
+      {showStorageAlert && (
           <div
             role="alert"
             className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900"
@@ -114,7 +79,7 @@ export const WarriorWelcomeBanner: React.FC<WarriorWelcomeBannerProps> = ({
         )}
 
       {/* Non-blocking First-Visit Welcome & Character Picker (Can skip immediately and learn right away) */}
-      {isFirstVisit ? (
+      {isFirstVisit && (
         <section className="rounded-3xl bg-white border border-sky-200/90 shadow-sm p-5 sm:p-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
@@ -199,100 +164,10 @@ export const WarriorWelcomeBanner: React.FC<WarriorWelcomeBannerProps> = ({
             </div>
           </div>
         </section>
-      ) : (
-        /* Returning Warrior Compact Welcome-Back Strip */
-        <section className="rounded-2xl bg-white border border-sky-200/80 px-4 py-3.5 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => onOpenProfileHub('profile')}
-              className="shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] rounded-2xl"
-              title="Mở Hồ sơ Chiến binh"
-            >
-              <AvatarPortrait
-                avatarId={profile.avatarId}
-                alt={displayName}
-                className="w-12 h-12 sm:w-14 sm:h-14"
-                ringClass={outfit.ringClass}
-              />
-            </button>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="font-game-display font-extrabold text-base sm:text-lg text-[#101C3D] truncate">
-                  Chào mừng trở lại, {displayName}
-                </span>
-                <span className="text-xs text-slate-400" aria-hidden="true">
-                  ·
-                </span>
-                <span className="text-xs font-bold text-[#2563EB] whitespace-nowrap">
-                  Level {levelInfo.level} — {levelInfo.rankTitle}
-                </span>
-              </div>
-
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 font-mono tabular-nums">
-                <span>
-                  <strong className="text-[#101C3D]">
-                    {profile.xp.toLocaleString('vi-VN')}
-                  </strong>{' '}
-                  XP
-                </span>
-                <span aria-hidden="true" className="text-slate-300">
-                  ·
-                </span>
-                <span className="font-sans font-semibold text-[#2563EB]">
-                  {levelInfo.isMaxLevel
-                    ? 'MAX LEVEL'
-                    : `Còn ${levelInfo.xpNeededForNext.toLocaleString('vi-VN')} XP lên Lv.${levelInfo.nextLevel}`}
-                </span>
-                <span aria-hidden="true" className="text-slate-300">
-                  ·
-                </span>
-                <span className={`font-sans font-semibold ${saveStatusColor}`}>
-                  {saveStatusText}
-                </span>
-                <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
-                  ·
-                </span>
-                <span className="font-sans text-slate-500 hidden sm:inline">
-                  Sao lưu gần nhất: {formatShortTime(profile.lastBackupAt)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {hasResumeSession && (
-              <button
-                type="button"
-                onClick={onContinueJourney}
-                className="btn-game btn-game-gold inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Tiếp tục hành trình</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onOpenProfileHub('switcher')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 whitespace-nowrap cursor-pointer"
-            >
-              <Users className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span>Chuyển đổi Chiến binh</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenProfileHub('passport')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 whitespace-nowrap cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Hộ chiếu Chiến binh</span>
-            </button>
-          </div>
-        </section>
       )}
 
       {/* Gentle Backup Reminder (Section 10 — NEVER shown while taking an exam/practice session) */}
-      {showBackupReminder && !isFirstVisit && (
+      {showReminderCard && (
         <div className="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-sm text-amber-950">
             <p className="font-bold">{backupReminderReason}</p>

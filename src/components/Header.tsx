@@ -181,14 +181,14 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Quick-Jump Table of Contents Drawer trigger (preserves instant jump to all 22 exams & 8 topics) */}
+          {/* Quick-Jump Table of Contents Drawer trigger (desktop/tablet; also available in mobile menu) */}
           {activeRoute !== 'play' && !isAdminView && (
             <button
               type="button"
               onClick={onOpenToc}
               aria-label="Mở mục lục nhanh bộ đề và chuyên đề"
               title="Mục lục nhanh bộ đề & chuyên đề"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 transition-colors cursor-pointer shrink-0"
+              className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 transition-colors cursor-pointer shrink-0"
             >
               <ListTree className="w-4 h-4 text-[#20D9F5]" />
             </button>
@@ -217,12 +217,13 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onQuickStart}
-            className={`btn-game inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-extrabold rounded-xl whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC83D] ${
+            className={`btn-game inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-extrabold rounded-xl whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC83D] ${
               isAdminView ? 'btn-game-royal' : 'btn-game-gold'
             }`}
           >
             <Swords className="w-4 h-4 shrink-0" />
-            <span>Vào thi ngay</span>
+            <span className="hidden sm:inline">Vào thi ngay</span>
+            <span className="sm:hidden">Thi ngay</span>
           </button>
 
           {/* Mobile menu toggle */}
@@ -281,6 +282,19 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             );
           })}
+          {activeRoute !== 'play' && !isAdminView && (
+            <button
+              type="button"
+              onClick={() => {
+                onToggleMobileMenu();
+                onOpenToc();
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] text-sm font-bold rounded-xl whitespace-nowrap shrink-0 text-[#20D9F5] bg-white/10 hover:bg-white/15 transition-colors cursor-pointer"
+            >
+              <ListTree className="w-4 h-4" />
+              <span>Mục lục đề</span>
+            </button>
+          )}
         </div>
       )}
     </header>
