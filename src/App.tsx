@@ -16,6 +16,7 @@ import {
   DEFAULT_QUESTIONS,
   EMPTY_PROGRESS,
   loadQuestionBank,
+  mergeBankWithNewDefaults,
   resetQuestionBankToDefault,
   saveQuestionBank,
   TOPICS,
@@ -300,12 +301,13 @@ export default function App() {
     loadCloudQuestionBank()
       .then((cloudBank) => {
         if (!active || !cloudBank) return;
-        setBank(cloudBank);
-        saveQuestionBank(cloudBank);
+        const mergedBank = mergeBankWithNewDefaults(cloudBank);
+        setBank(mergedBank);
+        saveQuestionBank(mergedBank);
         const rt = runtimeRef.current;
         if (rt && activeProfileRef.current) {
           void rt.persistence
-            .loadHydratedSessions(activeProfileRef.current.profileId, cloudBank.questions)
+            .loadHydratedSessions(activeProfileRef.current.profileId, mergedBank.questions)
             .then((hydrated) => {
               if (active) setSavedSessions(hydrated);
             });

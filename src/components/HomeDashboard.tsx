@@ -243,7 +243,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   const pi4HomeMessage =
     activeSavedList.length > 0
-      ? `Con đang có ${activeSavedList.length} lượt làm bài dang dở đã được lưu an toàn. Bấm "Tiếp tục ngay" để chinh phục tiếp nhé!`
+      ? `Con đang có ${activeSavedList.length} lượt làm bài dang dở đã được lưu an toàn. Bấm nút "Tiếp tục" để chinh phục tiếp nhé!`
       : wrongQuestionsList.length > 0
         ? `Thung lũng Rèn luyện đang có ${wrongQuestionsList.length} câu cần sửa. Vào rèn lại để chinh phục trọn vẹn nhé!`
         : completedExamsCount === 0
@@ -395,95 +395,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
           </section>
 
-          {/* RESUME IN-PROGRESS SESSIONS STRIP (Shown only when real paused sessions exist) */}
-          {activeSavedList.length > 0 && (
-            <section
-              aria-labelledby="resume-sessions-heading"
-              className="bg-white border-2 border-[#20D9F5] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-2xl bg-sky-100 text-[#0284C7] flex items-center justify-center shrink-0">
-                    <Clock className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2
-                      id="resume-sessions-heading"
-                      className="font-game-display text-lg sm:text-xl font-extrabold text-[#101C3D]"
-                    >
-                      Hành trình đang dang dở ({activeSavedList.length})
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      Tiến độ, thời gian và thứ tự đáp án của lượt đang làm đã được tự động lưu.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {activeSavedList.map((saved) => {
-                  const answered = countAnsweredInSaved(saved);
-                  const total = saved.questions.length;
-                  const modeLabel =
-                    saved.mode === 'exam'
-                      ? 'Thi thử bấm giờ'
-                      : saved.mode === 'climb'
-                        ? 'Leo Núi Trí Tuệ'
-                        : 'Luyện tập';
-                  return (
-                    <div
-                      key={saved.sessionKey}
-                      className="rounded-2xl bg-[#F5FAFF] border border-sky-200 p-4 flex flex-col justify-between gap-3.5"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                          <span className="font-bold text-[#0284C7]">{modeLabel}</span>
-                          <span className="font-mono tabular-nums">
-                            {formatHistoryDate(saved.updatedAt)}
-                          </span>
-                        </div>
-                        <h3 className="mt-1 font-game-display text-base font-extrabold text-[#101C3D] truncate">
-                          {saved.title}
-                        </h3>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 font-mono tabular-nums">
-                          <span>Đã làm {answered}/{total} câu</span>
-                          <span aria-hidden="true">·</span>
-                          <span>Câu {saved.currentIndex + 1}/{total}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>
-                            {saved.mode === 'exam'
-                              ? `Còn ${formatDurationCompact(saved.remainingSeconds)}`
-                              : `Đã học ${formatDurationCompact(saved.elapsedSeconds)}`}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onResumeSession(saved)}
-                          className="btn-game btn-game-emerald flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer"
-                        >
-                          <PlayCircle className="w-4 h-4 shrink-0" />
-                          <span>Tiếp tục ngay</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDiscardSession(saved.sessionKey)}
-                          aria-label={`Hủy lượt làm bài đang dở ${saved.title}`}
-                          title="Hủy lượt làm dở này"
-                          className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-slate-500 transition-colors cursor-pointer shrink-0"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
           {/* Interactive World Map — 5 Floating Adventure Islands (Balanced 3 + 2 Bento Grid) */}
           <section aria-labelledby="world-map-heading" className="space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -514,7 +425,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#101C3D]">
                   <GameArtwork
                     src={GAME_IMAGES.adventureQuest}
-                    alt="Hòn đảo Hành trình Chinh phục 22 bộ đề"
+                    alt={`Hòn đảo Hành trình Chinh phục ${examSets.length} bộ đề`}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     fallbackTitle="Hành trình Chinh phục"
                   />
@@ -733,65 +644,220 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
           </section>
 
-          {/* Real-Data Hall of Fame Summary Strip */}
+          {/* Real-Data Hall of Fame Showcase — Cohesive Deep-Sky & Victory Gold */}
           <section
-            aria-label="Thành tích thực tế của học sinh"
-            className="bg-white border border-sky-200/80 rounded-3xl p-5 sm:p-6 shadow-xs"
+            aria-labelledby="home-hall-heading"
+            className="relative rounded-3xl overflow-hidden bg-world-sky text-white border-2 border-[#FFC83D]/35 shadow-xl"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
-              <div className="flex items-center gap-3">
-                <TrophyCupSvg className="w-10 h-10 shrink-0" />
-                <div>
-                  <h2 className="font-game-display text-xl font-extrabold text-[#101C3D]">
-                    Đại sảnh Vinh danh · Thành tích thật
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-600">
-                    Toàn bộ số liệu được ghi nhận trực tiếp từ các lượt luyện tập và thi thử của con.
-                  </p>
+            {/* Subtle Summit Artwork & Atmospheric Gold/Cyan Glow */}
+            <GameArtwork
+              src={GAME_IMAGES.summitMountain}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-20 pointer-events-none"
+              fallbackTitle="Đại sảnh Vinh danh"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-br from-[#101C3D]/95 via-[#132452]/90 to-[#1B2E5E]/92 pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#FFC83D]/15 blur-3xl pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-[#20D9F5]/12 blur-3xl pointer-events-none"
+            />
+
+            <div className="relative z-10 p-5 sm:p-7 space-y-5">
+              {/* Top Header Band */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/15">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#FFC83D]/25 via-[#FFC83D]/10 to-white/5 border border-[#FFC83D]/45 shadow-inner flex items-center justify-center shrink-0">
+                    <TrophyCupSvg className="w-10 h-10 sm:w-11 sm:h-11 animate-float-gentle" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] sm:text-xs font-extrabold tracking-wider text-[#FFC83D] uppercase">
+                      Bảng vàng Chiến binh · Ghi nhận thực tế
+                    </p>
+                    <h2
+                      id="home-hall-heading"
+                      className="mt-0.5 font-game-display text-xl sm:text-2xl font-extrabold text-white leading-tight"
+                    >
+                      Đại sảnh Vinh danh · Thành tích thật
+                    </h2>
+                    <p className="mt-0.5 text-xs sm:text-sm text-slate-300">
+                      Toàn bộ sao vinh quang, chuỗi đúng và độ chính xác được lưu tự động sau mỗi lượt học.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('hall')}
+                  className="btn-game btn-game-gold self-start sm:self-center inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Trophy className="w-4 h-4 shrink-0" />
+                  <span>Xem lịch sử &amp; huy chương</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
+              </div>
+
+              {/* 4 Elevated Glass Stat Pedestals */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                {/* 1. Kho câu hỏi chuẩn */}
+                <div className="rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-[#20D9F5]/25 p-4 sm:p-5 flex flex-col justify-between transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#7CEBFF]">Kho câu hỏi chuẩn</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#20D9F5]/15 border border-[#20D9F5]/30 text-[#20D9F5] flex items-center justify-center shrink-0">
+                      <BookOpen className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-3xl sm:text-4xl font-extrabold text-white font-mono tabular-nums leading-none">
+                      {questions.length}
+                    </p>
+                    <p className="mt-2 text-xs text-slate-300 tabular-nums">
+                      {examSets.length} bộ đề · {TOPICS.length} chuyên đề Toán 4
+                    </p>
+                  </div>
+                  <div className="mt-3.5 pt-3 border-t border-white/10">
+                    <div className="flex items-center justify-between text-[11px] text-slate-300 tabular-nums">
+                      <span>Bộ đề đã khám phá</span>
+                      <span className="font-mono font-bold text-[#20D9F5]">
+                        {completedExamsCount}/{examSets.length}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#20D9F5] to-[#3B82F6] transition-all duration-300"
+                        style={{
+                          width: `${
+                            completedExamsCount > 0
+                              ? Math.max(
+                                  4,
+                                  Math.round((completedExamsCount / Math.max(1, examSets.length)) * 100)
+                                )
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Sao vinh quang (Gold Spotlight) */}
+                <div className="rounded-2xl bg-gradient-to-b from-[#FFC83D]/16 to-white/[0.06] hover:from-[#FFC83D]/22 border border-[#FFC83D]/40 p-4 sm:p-5 flex flex-col justify-between transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#FFE082]">Sao vinh quang</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#FFC83D]/20 border border-[#FFC83D]/40 text-[#FFC83D] flex items-center justify-center shrink-0">
+                      <Star className="w-4 h-4 fill-[#FFC83D]" />
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-3xl sm:text-4xl font-extrabold text-[#FFC83D] font-mono tabular-nums leading-none flex items-baseline gap-1.5">
+                      <span>{progress.totalStars}</span>
+                      <span className="text-sm font-bold text-amber-200/80">/ {maxPossibleStars} ★</span>
+                    </p>
+                    <p className="mt-2 text-xs text-amber-100/85 tabular-nums">
+                      {perfectExamsCount} bộ đề đạt tối đa 3 sao
+                    </p>
+                  </div>
+                  <div className="mt-3.5 pt-3 border-t border-[#FFC83D]/20">
+                    <div className="flex items-center justify-between text-[11px] text-amber-100/85 tabular-nums">
+                      <span>Chinh phục kho sao</span>
+                      <span className="font-mono font-bold text-[#FFC83D]">{starProgressPct}%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#FFC83D] to-[#F59E0B] transition-all duration-300"
+                        style={{
+                          width: `${starProgressPct > 0 ? Math.max(4, starProgressPct) : 0}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Chuỗi đúng dài nhất */}
+                <div className="rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-[#60A5FA]/30 p-4 sm:p-5 flex flex-col justify-between transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#93C5FD]">Chuỗi đúng dài nhất</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#3B82F6]/20 border border-[#60A5FA]/35 text-[#60A5FA] flex items-center justify-center shrink-0">
+                      <Flame className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-3xl sm:text-4xl font-extrabold text-white font-mono tabular-nums leading-none">
+                      {progress.bestStreak}
+                    </p>
+                    <p className="mt-2 text-xs text-slate-300">
+                      Câu trả lời đúng liên tiếp
+                    </p>
+                  </div>
+                  <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+                    <span>Phong độ chuỗi</span>
+                    <span className="font-bold text-[#93C5FD]">
+                      {progress.bestStreak >= 10
+                        ? 'Siêu tốc độ!'
+                        : progress.bestStreak >= 5
+                          ? 'Đang vào phom'
+                          : progress.bestStreak > 0
+                            ? 'Khởi động tốt'
+                            : 'Chờ lập kỷ lục'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 4. Tỉ lệ chính xác */}
+                <div className="rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-[#22C55E]/30 p-4 sm:p-5 flex flex-col justify-between transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#86EFAC]">Tỉ lệ chính xác</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#22C55E]/20 border border-[#22C55E]/35 text-[#4ADE80] flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-3xl sm:text-4xl font-extrabold text-[#4ADE80] font-mono tabular-nums leading-none">
+                      {accuracy}%
+                    </p>
+                    <p className="mt-2 text-xs text-slate-300 tabular-nums">
+                      {progress.totalCorrect}/{progress.totalAttempted} câu đã trả lời
+                    </p>
+                  </div>
+                  <div className="mt-3.5 pt-3 border-t border-white/10">
+                    <div className="flex items-center justify-between text-[11px] text-slate-300 tabular-nums">
+                      <span>Độ vững kiến thức</span>
+                      <span className="font-mono font-bold text-[#4ADE80]">
+                        {progress.totalAttempted > 0 ? `${accuracy}%` : 'Chưa có lượt'}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#22C55E] to-[#34D399] transition-all duration-300"
+                        style={{
+                          width: `${accuracy > 0 ? Math.max(4, accuracy) : 0}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('hall')}
-                className="btn-game btn-game-cloud inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap cursor-pointer"
-              >
-                <span>Xem lịch sử &amp; huy chương</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
 
-            <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-2xl bg-[#F5FAFF] border border-sky-100 p-4">
-                <p className="text-xs font-semibold text-slate-500">Kho câu hỏi chuẩn</p>
-                <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#101C3D] font-mono tabular-nums">
-                  {questions.length}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">{examSets.length} bộ đề · {TOPICS.length} chuyên đề</p>
-              </div>
-              <div className="rounded-2xl bg-amber-50/70 border border-amber-200/70 p-4">
-                <p className="text-xs font-semibold text-amber-800">Sao vinh quang</p>
-                <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#B45309] font-mono tabular-nums">
-                  {progress.totalStars} ★
-                </p>
-                <p className="mt-0.5 text-xs text-amber-800/80 tabular-nums">
-                  {perfectExamsCount} bộ đề đạt tối đa 3 sao
-                </p>
-              </div>
-              <div className="rounded-2xl bg-blue-50/70 border border-blue-200/70 p-4">
-                <p className="text-xs font-semibold text-blue-800">Chuỗi đúng dài nhất</p>
-                <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#1D4ED8] font-mono tabular-nums">
-                  {progress.bestStreak}
-                </p>
-                <p className="mt-0.5 text-xs text-blue-800/80">Câu trả lời đúng liên tiếp</p>
-              </div>
-              <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-4">
-                <p className="text-xs font-semibold text-emerald-800">Tỉ lệ chính xác</p>
-                <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#15803D] font-mono tabular-nums">
-                  {accuracy}%
-                </p>
-                <p className="mt-0.5 text-xs text-emerald-800/80 tabular-nums">
-                  {progress.totalCorrect}/{progress.totalAttempted} câu đã trả lời
-                </p>
+              {/* Compact Cohesive Rank Milestone Footer Strip */}
+              <div className="rounded-2xl bg-[#0B142E]/70 border border-white/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm">
+                <div className="flex items-center gap-2.5 text-slate-200">
+                  <Award className="w-4 h-4 text-[#FFC83D] shrink-0" />
+                  <span>
+                    Danh hiệu Sao hiện tại:{' '}
+                    <strong className="text-white font-extrabold">{rank.title}</strong>
+                  </span>
+                </div>
+                <div className="text-xs font-semibold text-[#7CEBFF] tabular-nums">
+                  {rank.nextTitle
+                    ? `Thêm ${Math.max(0, rank.nextAt - progress.totalStars)} sao nữa để mở danh hiệu ${rank.nextTitle}`
+                    : 'Con đã chinh phục danh hiệu Sao cao nhất!'}
+                </div>
               </div>
             </div>
           </section>
@@ -807,7 +873,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           <div className="relative rounded-3xl overflow-hidden bg-[#101C3D] text-white shadow-lg">
             <GameArtwork
               src={GAME_IMAGES.adventureQuest}
-              alt="Bản đồ Hành trình Chinh phục 22 bộ đề Violympic"
+              alt={`Bản đồ Hành trình Chinh phục ${examSets.length} bộ đề Violympic`}
               eager
               className="absolute inset-0 w-full h-full object-cover object-center opacity-50"
               fallbackTitle="Hành trình Chinh phục"
@@ -951,6 +1017,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     savedExam={savedSessions[buildSessionKey(exam.id, 'exam')]}
                     onStartExam={onStartExam}
                     onResumeSession={onResumeSession}
+                    onDiscardSession={onDiscardSession}
                   />
                 );
               })}
@@ -1201,7 +1268,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   onClick={() => onNavigate('exams')}
                   className="btn-game btn-game-royal px-5 py-3 rounded-2xl text-sm font-extrabold cursor-pointer"
                 >
-                  Vào Hành trình 22 Bộ đề
+                  Vào Hành trình {examSets.length} Bộ đề
                 </button>
                 <button
                   type="button"
@@ -1597,6 +1664,7 @@ interface ExamQuestCardProps {
   savedExam?: SavedSessionState;
   onStartExam: (examId: string, mode: GameMode, forceFresh?: boolean) => void;
   onResumeSession: (saved: SavedSessionState) => void;
+  onDiscardSession: (sessionKey: string) => void;
 }
 
 const ExamQuestCard: React.FC<ExamQuestCardProps> = ({
@@ -1608,6 +1676,7 @@ const ExamQuestCard: React.FC<ExamQuestCardProps> = ({
   savedExam,
   onStartExam,
   onResumeSession,
+  onDiscardSession,
 }) => {
   const isPerfect = Boolean(best && best.stars >= 3);
   const isAttempted = Boolean(best);
@@ -1718,18 +1787,29 @@ const ExamQuestCard: React.FC<ExamQuestCardProps> = ({
       {/* Clear distinction between Tiếp tục luyện & Luyện lại từ đầu */}
       <div className="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
         {activeSaved && (
-          <button
-            type="button"
-            onClick={() => onResumeSession(activeSaved)}
-            className="btn-game btn-game-emerald w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-extrabold rounded-2xl whitespace-nowrap cursor-pointer"
-          >
-            <PlayCircle className="w-4 h-4 shrink-0" />
-            <span>
-              {activeSaved.mode === 'exam'
-                ? `Tiếp tục thi (còn ${formatDurationCompact(activeSaved.remainingSeconds)})`
-                : `Tiếp tục luyện (Câu ${activeSaved.currentIndex + 1}/${activeSaved.questions.length})`}
-            </span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onResumeSession(activeSaved)}
+              className="btn-game btn-game-emerald flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-extrabold rounded-2xl whitespace-nowrap cursor-pointer"
+            >
+              <PlayCircle className="w-4 h-4 shrink-0" />
+              <span>
+                {activeSaved.mode === 'exam'
+                  ? `Tiếp tục thi (còn ${formatDurationCompact(activeSaved.remainingSeconds)})`
+                  : `Tiếp tục luyện (Câu ${activeSaved.currentIndex + 1}/${activeSaved.questions.length})`}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onDiscardSession(activeSaved.sessionKey)}
+              aria-label={`Hủy lượt làm bài đang dở ${activeSaved.title}`}
+              title="Hủy lượt đang làm dở"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-[#F5FAFF] border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-slate-500 transition-colors cursor-pointer shrink-0"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
         )}
 
         <div className="flex flex-wrap items-center gap-2.5">

@@ -5,6 +5,7 @@ import { EXAMS_TAP1_QUESTIONS, TAP1_EXAM_SETS } from './examsTap1';
 import { EXAMS_HAY_PART1, HAY_EXAM_SETS_PART1 } from './examsHayPart1';
 import { EXAMS_HAY_PART2, HAY_EXAM_SETS_PART2 } from './examsHayPart2';
 import { EXAMS_VONG_TRUONG_2MADE, VONG_TRUONG_2MADE_SETS } from './examsVongTruong2MaDe';
+import { EXAMS_VONG_TRUONG_0812, VONG_TRUONG_0812_SETS } from './examsVongTruong0812';
 
 export const TOPICS: TopicMeta[] = [
   {
@@ -150,6 +151,7 @@ export const DEFAULT_EXAM_SETS: ExamSet[] = [
   ...HAY_EXAM_SETS_PART1,
   ...HAY_EXAM_SETS_PART2,
   ...VONG_TRUONG_2MADE_SETS,
+  ...VONG_TRUONG_0812_SETS,
 ];
 
 export const DEFAULT_QUESTIONS: Question[] = [
@@ -159,15 +161,39 @@ export const DEFAULT_QUESTIONS: Question[] = [
   ...EXAMS_HAY_PART1,
   ...EXAMS_HAY_PART2,
   ...EXAMS_VONG_TRUONG_2MADE,
+  ...EXAMS_VONG_TRUONG_0812,
 ];
 
-const STORAGE_BANK_KEY = 'violympic_t4_bank_v5';
+const STORAGE_BANK_KEY = 'violympic_t4_bank_v6';
 const STORAGE_PROGRESS_KEY = 'violympic_t4_progress_v1';
 const STORAGE_SESSIONS_KEY = 'violympic_t4_active_sessions_v1';
 
 export interface StoredBank {
   examSets: ExamSet[];
   questions: Question[];
+}
+
+/**
+ * Ensures newly bundled default exam sets (e.g. de-23..de-26) are seamlessly merged into
+ * an existing cached or Firestore-loaded bank without overwriting existing sets or custom edits.
+ */
+export function mergeBankWithNewDefaults(bank: StoredBank): StoredBank {
+  const existingExamIds = new Set(bank.examSets.map((e) => e.id));
+  const missingExams = DEFAULT_EXAM_SETS.filter((e) => !existingExamIds.has(e.id));
+  if (missingExams.length === 0) return bank;
+
+  const missingExamIds = new Set(missingExams.map((e) => e.id));
+  const existingQuestionIds = new Set(bank.questions.map((q) => q.id));
+  const missingQuestions = DEFAULT_QUESTIONS.filter(
+    (q) => missingExamIds.has(q.examId) && !existingQuestionIds.has(q.id)
+  );
+
+  return {
+    examSets: [...bank.examSets, ...missingExams].sort((a, b) =>
+      a.code.localeCompare(b.code, 'vi', { numeric: true })
+    ),
+    questions: [...bank.questions, ...missingQuestions],
+  };
 }
 
 export function loadQuestionBank(): StoredBank {

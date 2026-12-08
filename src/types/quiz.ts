@@ -60,6 +60,14 @@ export type DiagramKind =
   | 'square-diamond-eq'
   | 'mango-basket'
   | 'toy-ball-car-price'
+  | 'four-clocks-straight-angle'
+  | 'fourteen-cups-row'
+  | 'cubes-left-view-6'
+  | 'pencil-cup-3-colors'
+  | 'rect-abnm-mncd'
+  | 'squares-hai-ha-12'
+  | 'rabbit-even-paths'
+  | 'paper-60-25'
   | 'custom-svg';
 
 export interface TableDiagramData {

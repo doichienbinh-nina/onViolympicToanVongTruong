@@ -20,7 +20,7 @@ import {
   QuestionType,
   TopicId,
 } from '../types/quiz';
-import { TOPICS } from '../data/defaultBank';
+import { DEFAULT_EXAM_SETS, DEFAULT_QUESTIONS, TOPICS } from '../data/defaultBank';
 import { MathText } from './MathText';
 import { DIAGRAM_LABELS, MathDiagram } from './MathDiagram';
 import { SimulationRecord } from '../simulation/types';
@@ -1572,7 +1572,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 animate-pop-in">
             <h2 className="text-lg font-extrabold text-slate-900">Khôi phục ngân hàng đề gốc?</h2>
             <p className="text-sm text-slate-600">
-              Toàn bộ 22 bộ đề chuẩn (652 câu hỏi) sẽ được khôi phục nguyên bản. Các chỉnh sửa cục bộ chưa xuất JSON sẽ bị ghi đè.
+              Toàn bộ {DEFAULT_EXAM_SETS.length} bộ đề chuẩn ({DEFAULT_QUESTIONS.length} câu hỏi) sẽ được khôi phục nguyên bản. Các chỉnh sửa cục bộ chưa xuất JSON sẽ bị ghi đè.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
@@ -1587,7 +1587,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 onClick={() => {
                   onResetDefault();
                   setConfirmReset(false);
-                  notify('Đã khôi phục nguyên bản 22 bộ đề chuẩn (652 câu hỏi).');
+                  notify(
+                    `Đã khôi phục nguyên bản ${DEFAULT_EXAM_SETS.length} bộ đề chuẩn (${DEFAULT_QUESTIONS.length} câu hỏi).`
+                  );
                 }}
                 className="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer"
               >

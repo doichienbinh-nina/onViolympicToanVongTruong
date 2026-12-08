@@ -305,7 +305,7 @@ export const MathLabHub: React.FC<MathLabHubProps> = ({
           {browseTab === 'lessons' && (
             <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
               <label className="block text-xs font-extrabold text-slate-700">
-                Chọn Bộ đề (22 bộ đề chuẩn):
+                Chọn Bộ đề ({exams.length} bộ đề chuẩn):
                 <select
                   value={selectedExamId}
                   onChange={(e) => setSelectedExamId(e.target.value)}

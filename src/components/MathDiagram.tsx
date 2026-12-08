@@ -56,6 +56,14 @@ export const DIAGRAM_LABELS: Record<DiagramKind, string> = {
   'square-diamond-eq': 'Phép tính hình vuông xanh và hình thoi xanh dương (Đề 21 - Câu 29 / Đề 22 - Câu 25)',
   'mango-basket': 'Giỏ đựng toàn quả xoài vàng (Đề 22 - Câu 4)',
   'toy-ball-car-price': 'Quả bóng 18 000 đồng và ô tô đồ chơi 25 000 đồng (Đề 22 - Câu 21)',
+  'four-clocks-straight-angle': 'Bốn đồng hồ A, B, C, D tìm góc bẹt (Đề 23 - Câu 3 / Đề 24 - Câu 8)',
+  'fourteen-cups-row': 'Hàng ngang 14 chiếc cốc lật ngược (Đề 23 - Câu 5 / Đề 24 - Câu 28 / Đề 25 - Câu 22)',
+  'cubes-left-view-6': 'Khối lập phương nhìn từ bên trái (Đề 23 & Đề 25 - Câu 10 / Đề 26 - Câu 21)',
+  'pencil-cup-3-colors': 'Hộp đựng 3 chiếc bút chì đỏ, xanh lá, vàng (Đề 23 - Câu 14 / Đề 24 - Câu 2 / Đề 26 - Câu 5)',
+  'rect-abnm-mncd': 'Hình chữ nhật ABCD chia đôi bởi MN (Đề 23 - Câu 24 / Đề 24 - Câu 29)',
+  'squares-hai-ha-12': 'Hải (2×6) và Hà (3×4) xếp 12 hình vuông nhỏ (Đề 23..26)',
+  'rabbit-even-paths': 'Bạn thỏ đi theo các nhánh số chẵn tới cà rốt, lá cây, bắp ngô, bí ngô (Đề 24 - Câu 13 / Đề 25 - Câu 14)',
+  'paper-60-25': 'Tờ giấy ghép hình chữ nhật 60 cm² và hình vuông 25 cm² (Đề 25 - Câu 18 / Đề 26 - Câu 7)',
   'custom-svg': 'Hình vẽ SVG tùy chỉnh (Quản trị viên)',
 };
 
@@ -1939,6 +1947,451 @@ export const MathDiagram: React.FC<MathDiagramProps> = ({ diagram, showSolution 
           <rect x="182" y="92" width="120" height="28" rx="6" fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.6} />
           <text x="242" y="111" textAnchor="middle" className="text-[14px] font-bold fill-slate-900">
             25 000 đồng
+          </text>
+        </svg>
+      );
+      break;
+    }
+
+    case 'four-clocks-straight-angle': {
+      const hoursList = diagram.variant === 'm2' ? [6, 8, 2, 9] : [2, 6, 8, 9];
+      const labels = ['A', 'B', 'C', 'D'];
+      const centers = [60, 173, 286, 400];
+      const cy = 54;
+      const r = 44;
+
+      content = (
+        <svg
+          viewBox="0 0 460 130"
+          width="450"
+          height="128"
+          className={SVG_BASE}
+          role="img"
+          aria-label={`Bốn đồng hồ A, B, C, D chỉ lần lượt ${hoursList.map((h) => `${h} giờ`).join(', ')}`}
+        >
+          {hoursList.map((hour, idx) => {
+            const cx = centers[idx];
+            const hourAngleRad = ((hour * 30 - 90) * Math.PI) / 180;
+            const hx = cx + Math.cos(hourAngleRad) * 20;
+            const hy = cy + Math.sin(hourAngleRad) * 20;
+            return (
+              <g key={labels[idx]}>
+                <circle cx={cx} cy={cy} r={r} fill="#FFFFFF" stroke="#334155" strokeWidth={2.4} />
+                <circle cx={cx} cy={cy} r={r - 3} fill="none" stroke="#E2E8F0" strokeWidth={1} />
+                {[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((num, nIdx) => {
+                  const rad = ((nIdx * 30 - 90) * Math.PI) / 180;
+                  const tx = cx + Math.cos(rad) * 33;
+                  const ty = cy + Math.sin(rad) * 33 + 3.5;
+                  return (
+                    <text
+                      key={num}
+                      x={tx}
+                      y={ty}
+                      textAnchor="middle"
+                      className="text-[10px] font-semibold fill-slate-700"
+                    >
+                      {num}
+                    </text>
+                  );
+                })}
+                {/* Minute hand pointing at 12 */}
+                <line
+                  x1={cx}
+                  y1={cy}
+                  x2={cx}
+                  y2={cy - 26}
+                  stroke="#334155"
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                />
+                {/* Hour hand */}
+                <line
+                  x1={cx}
+                  y1={cy}
+                  x2={hx}
+                  y2={hy}
+                  stroke="#991B1B"
+                  strokeWidth={3.8}
+                  strokeLinecap="round"
+                />
+                <circle cx={cx} cy={cy} r={3.2} fill="#1E293B" />
+                <text
+                  x={cx}
+                  y={120}
+                  textAnchor="middle"
+                  className="text-[16px] font-extrabold fill-slate-900"
+                >
+                  {labels[idx]}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+      break;
+    }
+
+    case 'fourteen-cups-row': {
+      content = (
+        <svg
+          viewBox="0 0 462 64"
+          width="454"
+          height="62"
+          className={SVG_BASE}
+          role="img"
+          aria-label="14 chiếc cốc đặt ngửa thành một hàng ngang từ trái sang phải"
+        >
+          {Array.from({ length: 14 }).map((_, i) => {
+            const x = 10 + i * 32;
+            return (
+              <g key={i} transform={`translate(${x}, 10)`}>
+                <path
+                  d="M 1 6 L 5 40 Q 13 44 21 40 L 25 6 Z"
+                  fill="#F0F9FF"
+                  stroke="#475569"
+                  strokeWidth={1.4}
+                  strokeLinejoin="round"
+                />
+                <ellipse
+                  cx="13"
+                  cy="6"
+                  rx="12"
+                  ry="3.6"
+                  fill="#E0F2FE"
+                  stroke="#475569"
+                  strokeWidth={1.4}
+                />
+                <line x1="6" y1="14" x2="8" y2="34" stroke="#BAE6FD" strokeWidth={1.5} strokeLinecap="round" />
+              </g>
+            );
+          })}
+        </svg>
+      );
+      break;
+    }
+
+    case 'cubes-left-view-6': {
+      const s = 28;
+      const dx = 14;
+      const dy = 11;
+      const baseX = 114;
+      const baseY = 142;
+
+      // 3 depth rows front (d=0) to back (d=2): max heights from left view are 2, 1, 3 -> 2 + 1 + 3 = 6 squares
+      const cubes: Array<[number, number, number]> = [
+        // Back row d=2: height 3 at c=2, height 1 at c=1
+        [1, 2, 0],
+        [2, 2, 0],
+        [2, 2, 1],
+        [2, 2, 2],
+        // Middle row d=1: all height 1 (max height = 1)
+        [0, 1, 0],
+        [1, 1, 0],
+        [2, 1, 0],
+        [3, 1, 0],
+        // Front row d=0: height 2 at c=0, height 1 at c=1,2 (max height = 2)
+        [0, 0, 0],
+        [0, 0, 1],
+        [1, 0, 0],
+        [2, 0, 0],
+      ];
+
+      const sorted = [...cubes].sort((a, b) => b[1] - a[1] || a[0] - b[0] || a[2] - b[2]);
+
+      content = (
+        <svg
+          viewBox="0 0 320 186"
+          width="310"
+          height="180"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Các khối lập phương màu xanh lá xếp chồng lên nhau với mũi tên nhìn từ phía bên trái"
+        >
+          {/* Viewing arrow from the left */}
+          <g transform="translate(24, 98)">
+            <polygon
+              points="0,8 28,8 28,0 46,14 28,28 28,20 0,20"
+              fill="#CBD5E1"
+              stroke="#1E293B"
+              strokeWidth={1.8}
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {sorted.map(([c, d, z], idx) => {
+            const x = baseX + c * s + d * dx;
+            const y = baseY - z * s - d * dy;
+            return (
+              <g key={idx} stroke="#0F172A" strokeWidth={1.4} strokeLinejoin="round">
+                <rect x={x} y={y} width={s} height={s} fill="#C5E0B4" />
+                <polygon
+                  points={`${x},${y} ${x + dx},${y - dy} ${x + s + dx},${y - dy} ${x + s},${y}`}
+                  fill="#DCFCE7"
+                />
+                <polygon
+                  points={`${x + s},${y} ${x + s + dx},${y - dy} ${x + s + dx},${y + s - dy} ${x + s},${y + s}`}
+                  fill="#86EFAC"
+                />
+              </g>
+            );
+          })}
+        </svg>
+      );
+      break;
+    }
+
+    case 'pencil-cup-3-colors': {
+      content = (
+        <svg
+          viewBox="0 0 210 156"
+          width="200"
+          height="150"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Hộp đựng 3 chiếc bút chì màu đỏ, xanh lá và vàng, không có bút màu hồng"
+        >
+          {/* Cup back rim */}
+          <ellipse cx="105" cy="72" rx="40" ry="9" fill="#CBD5E1" stroke="#64748B" strokeWidth={1.5} />
+
+          {/* Red pencil (left tilted) */}
+          <g transform="translate(86, 76) rotate(-17)">
+            <rect x="-5.5" y="-50" width="11" height="58" rx="1.5" fill="#DC2626" stroke="#7F1D1D" strokeWidth={1.3} />
+            <polygon points="-5.5,-50 5.5,-50 0,-66" fill="#FDE68A" stroke="#78350F" strokeWidth={1.2} />
+            <polygon points="-2,-60 2,-60 0,-66" fill="#B91C1C" />
+          </g>
+
+          {/* Green pencil (center upright) */}
+          <g transform="translate(105, 74)">
+            <rect x="-5.5" y="-52" width="11" height="60" rx="1.5" fill="#16A34A" stroke="#14532D" strokeWidth={1.3} />
+            <polygon points="-5.5,-52 5.5,-52 0,-68" fill="#FDE68A" stroke="#78350F" strokeWidth={1.2} />
+            <polygon points="-2,-62 2,-62 0,-68" fill="#15803D" />
+          </g>
+
+          {/* Yellow pencil (right tilted) */}
+          <g transform="translate(124, 76) rotate(17)">
+            <rect x="-5.5" y="-50" width="11" height="58" rx="1.5" fill="#FACC15" stroke="#A16207" strokeWidth={1.3} />
+            <polygon points="-5.5,-50 5.5,-50 0,-66" fill="#FEF3C7" stroke="#78350F" strokeWidth={1.2} />
+            <polygon points="-2,-60 2,-60 0,-66" fill="#CA8A04" />
+          </g>
+
+          {/* Front translucent/pastel cup body */}
+          <path
+            d="M 65 72 L 71 136 Q 105 148 139 136 L 145 72 Q 105 83 65 72 Z"
+            fill="#FEF9C3"
+            fillOpacity={0.94}
+            stroke="#94A3B8"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+          {/* Cute bear face emblem on cup */}
+          <circle cx="96" cy="98" r="5" fill="#D97706" />
+          <circle cx="114" cy="98" r="5" fill="#D97706" />
+          <circle cx="105" cy="107" r="11" fill="#F59E0B" />
+          <circle cx="101" cy="105" r="1.5" fill="#1E293B" />
+          <circle cx="109" cy="105" r="1.5" fill="#1E293B" />
+          <ellipse cx="105" cy="110" rx="4" ry="3" fill="#FEF3C7" />
+          <circle cx="105" cy="109" r="1.4" fill="#1E293B" />
+        </svg>
+      );
+      break;
+    }
+
+    case 'rect-abnm-mncd': {
+      content = (
+        <svg
+          viewBox="0 0 320 156"
+          width="308"
+          height="150"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Hình chữ nhật ABCD có đoạn thẳng MN chia đôi thành hai hình chữ nhật ABNM và MNCD"
+        >
+          <rect
+            x="56"
+            y="26"
+            width="208"
+            height="104"
+            fill="#F8FAFC"
+            stroke="#0F172A"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+          <line x1="56" y1="78" x2="264" y2="78" stroke="#0F172A" strokeWidth={2} />
+          <text x="46" y="24" textAnchor="end" className="text-[14px] font-bold fill-slate-900">A</text>
+          <text x="274" y="24" textAnchor="start" className="text-[14px] font-bold fill-slate-900">B</text>
+          <text x="44" y="83" textAnchor="end" className="text-[14px] font-bold fill-slate-900">M</text>
+          <text x="276" y="83" textAnchor="start" className="text-[14px] font-bold fill-slate-900">N</text>
+          <text x="46" y="142" textAnchor="end" className="text-[14px] font-bold fill-slate-900">D</text>
+          <text x="274" y="142" textAnchor="start" className="text-[14px] font-bold fill-slate-900">C</text>
+        </svg>
+      );
+      break;
+    }
+
+    case 'squares-hai-ha-12': {
+      const sz = 24;
+      content = (
+        <svg
+          viewBox="0 0 390 124"
+          width="380"
+          height="120"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Hình Hải xếp gồm 2 hàng 6 cột gồm 12 ô vuông nhỏ; hình Hà xếp gồm 3 hàng 4 cột gồm 12 ô vuông nhỏ"
+        >
+          {/* Hải: 2 x 6 */}
+          <g transform="translate(24, 34)">
+            {[0, 1].map((r) =>
+              [0, 1, 2, 3, 4, 5].map((c) => (
+                <rect
+                  key={`hai-${r}-${c}`}
+                  x={c * sz}
+                  y={r * sz}
+                  width={sz}
+                  height={sz}
+                  fill="#E2F0D9"
+                  stroke="#0F172A"
+                  strokeWidth={1.6}
+                />
+              ))
+            )}
+            <text x={3 * sz} y={2 * sz + 24} textAnchor="middle" className="text-[14px] font-bold fill-slate-900">
+              Hải
+            </text>
+          </g>
+
+          {/* Hà: 3 x 4 */}
+          <g transform="translate(244, 16)">
+            {[0, 1, 2].map((r) =>
+              [0, 1, 2, 3].map((c) => (
+                <rect
+                  key={`ha-${r}-${c}`}
+                  x={c * sz}
+                  y={r * sz}
+                  width={sz}
+                  height={sz}
+                  fill="#E2F0D9"
+                  stroke="#0F172A"
+                  strokeWidth={1.6}
+                />
+              ))
+            )}
+            <text x={2 * sz} y={3 * sz + 22} textAnchor="middle" className="text-[14px] font-bold fill-slate-900">
+              Hà
+            </text>
+          </g>
+        </svg>
+      );
+      break;
+    }
+
+    case 'rabbit-even-paths': {
+      content = (
+        <svg
+          viewBox="0 0 440 198"
+          width="425"
+          height="192"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Bạn thỏ đi theo các nhánh số: nhánh trên 24 517 362 tách ra 18 630 244 đến cà rốt và 11 285 137 đến lá cây; nhánh dưới 8 246 820 tách ra 4 375 916 đến bắp ngô và 742 368 đến bí ngô"
+        >
+          {/* Road paths */}
+          <path d="M 74 98 L 188 58 L 354 30" fill="none" stroke="#DCFCE7" strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 188 58 L 354 80" fill="none" stroke="#DCFCE7" strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 74 98 L 188 138 L 354 124" fill="none" stroke="#DCFCE7" strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 188 138 L 354 170" fill="none" stroke="#DCFCE7" strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" />
+
+          {/* Road borders */}
+          <path d="M 74 98 L 188 58 L 354 30" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+          <path d="M 188 58 L 354 80" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+          <path d="M 74 98 L 188 138 L 354 124" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+          <path d="M 188 138 L 354 170" fill="none" stroke="#86EFAC" strokeWidth={1.5} strokeDasharray="4 4" />
+
+          {/* Cute white rabbit on left */}
+          <g transform="translate(46, 102)">
+            <ellipse cx="-7" cy="-26" rx="5.5" ry="16" fill="#FFFFFF" stroke="#64748B" strokeWidth={1.5} transform="rotate(-10 -7 -26)" />
+            <ellipse cx="7" cy="-26" rx="5.5" ry="16" fill="#FFFFFF" stroke="#64748B" strokeWidth={1.5} transform="rotate(10 7 -26)" />
+            <ellipse cx="-7" cy="-25" rx="2.6" ry="10" fill="#FBCFE8" transform="rotate(-10 -7 -25)" />
+            <ellipse cx="7" cy="-25" rx="2.6" ry="10" fill="#FBCFE8" transform="rotate(10 7 -25)" />
+            <ellipse cx="0" cy="14" rx="17" ry="15" fill="#FFFFFF" stroke="#64748B" strokeWidth={1.5} />
+            <circle cx="0" cy="-4" r="14" fill="#FFFFFF" stroke="#64748B" strokeWidth={1.5} />
+            <circle cx="-5" cy="-6" r="2" fill="#1E293B" />
+            <circle cx="5" cy="-6" r="2" fill="#1E293B" />
+            <circle cx="-9" cy="-1" r="2.6" fill="#FBCFE8" />
+            <circle cx="9" cy="-1" r="2.6" fill="#FBCFE8" />
+            <polygon points="-2.5,-2 2.5,-2 0,1" fill="#F43F5E" />
+          </g>
+
+          {/* Path number labels */}
+          <text x="132" y="70" textAnchor="middle" transform="rotate(-17 132 70)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            24 517 362
+          </text>
+          <text x="132" y="131" textAnchor="middle" transform="rotate(18 132 131)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            8 246 820
+          </text>
+          <text x="272" y="44" textAnchor="middle" transform="rotate(-9 272 44)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            18 630 244
+          </text>
+          <text x="272" y="75" textAnchor="middle" transform="rotate(7 272 75)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            11 285 137
+          </text>
+          <text x="272" y="134" textAnchor="middle" transform="rotate(-5 272 134)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            4 375 916
+          </text>
+          <text x="272" y="164" textAnchor="middle" transform="rotate(11 272 164)" className="text-[12px] font-bold fill-slate-900 font-mono">
+            742 368
+          </text>
+
+          {/* 1. Carrot (top) */}
+          <g transform="translate(384, 30) rotate(-32)">
+            <path d="M -18 0 L 12 -8 Q 16 0 12 8 Z" fill="#F97316" stroke="#C2410C" strokeWidth={1.4} />
+            <path d="M 13 0 L 23 -6 M 13 0 L 24 0 M 13 0 L 22 6" stroke="#16A34A" strokeWidth={2.4} strokeLinecap="round" />
+          </g>
+
+          {/* 2. Green Leaf */}
+          <g transform="translate(384, 80)">
+            <path d="M -16 6 C -14 -12, 10 -16, 18 -6 C 14 12, -6 14, -16 6 Z" fill="#65A30D" stroke="#3F6212" strokeWidth={1.5} />
+            <path d="M -16 6 L 14 -5" stroke="#ECFCCB" strokeWidth={1.4} />
+          </g>
+
+          {/* 3. Corn cob */}
+          <g transform="translate(384, 124) rotate(-28)">
+            <ellipse cx="0" cy="0" rx="16" ry="8" fill="#FACC15" stroke="#CA8A04" strokeWidth={1.4} />
+            <path d="M -14 4 Q -4 14 10 8 Q -2 6 -14 4 Z" fill="#22C55E" stroke="#15803D" strokeWidth={1.2} />
+            <path d="M -14 -4 Q -4 -14 10 -8 Q -2 -6 -14 -4 Z" fill="#4ADE80" stroke="#15803D" strokeWidth={1.2} />
+          </g>
+
+          {/* 4. Orange Pumpkin */}
+          <g transform="translate(384, 170)">
+            <ellipse cx="-8" cy="2" rx="10" ry="13" fill="#EA580C" stroke="#9A3412" strokeWidth={1.3} />
+            <ellipse cx="8" cy="2" rx="10" ry="13" fill="#EA580C" stroke="#9A3412" strokeWidth={1.3} />
+            <ellipse cx="0" cy="2" rx="9" ry="14" fill="#F97316" stroke="#9A3412" strokeWidth={1.3} />
+            <path d="M 0 -12 Q 2 -18 6 -17" fill="none" stroke="#15803D" strokeWidth={2.5} strokeLinecap="round" />
+          </g>
+        </svg>
+      );
+      break;
+    }
+
+    case 'paper-60-25': {
+      content = (
+        <svg
+          viewBox="0 0 380 120"
+          width="360"
+          height="114"
+          className={SVG_BASE}
+          role="img"
+          aria-label="Tờ giấy hình chữ nhật gồm mảnh hình chữ nhật diện tích 60 cm² bên trái và mảnh hình vuông diện tích 25 cm² bên phải"
+        >
+          {/* Left rectangle: 60 cm² */}
+          <rect x="28" y="18" width="212" height="84" fill="#C6E0B4" stroke="#0F172A" strokeWidth={2} />
+          <text x="134" y="67" textAnchor="middle" className="text-[20px] font-bold fill-slate-900">
+            60 cm²
+          </text>
+          {/* Right square: 25 cm² */}
+          <rect x="240" y="18" width="84" height="84" fill="#DDD6FE" stroke="#0F172A" strokeWidth={2} />
+          <text x="282" y="67" textAnchor="middle" className="text-[20px] font-bold fill-slate-900">
+            25 cm²
           </text>
         </svg>
       );
